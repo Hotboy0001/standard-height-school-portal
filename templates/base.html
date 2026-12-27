@@ -1,0 +1,9 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Standard Height International Schools{% endblock %}</title><link rel="stylesheet" href="{% static 'site.css' %}">{% block scripts %}{% endblock %}</head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap flex items-center justify-between gap-4 flex-wrap">
+<a class="brand" href="{% url 'home' %}"><span class="seal" aria-hidden="true">S</span><span>Standard Height<small>International Schools</small></span></a>
+{% block nav %}{% endblock %}</div></header>
+{% for message in messages %}<div class="wrap notice" role="status">{{ message }}</div>{% endfor %}
+<main id="main">{% block content %}{% endblock %}</main>
+<footer><div class="wrap flex items-center justify-between gap-4 flex-wrap"><span>Standard Height International Schools</span><a href="{% url 'contact' %}">Contact the school ↗</a></div></footer></body></html>

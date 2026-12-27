@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Import <em>marks.</em></h1>
+<p>{{ offering }} · CSV header must be registration,test,note,exam,reason. Leave missing marks blank.</p>
+{% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}
+{% if token %}<h2>Preview</h2><table><thead><tr><th>Registration</th><th>Test</th><th>Note</th><th>Exam</th><th>Reason</th></tr></thead>
+<tbody>{% for row in preview %}<tr><td>{{ row.registration }}</td><td>{{ row.test }}</td><td>{{ row.note }}</td><td>{{ row.exam }}</td><td>{{ row.reason }}</td></tr>{% endfor %}</tbody></table>
+<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn dark">Confirm import</button></form>
+{% else %}<form method="post" enctype="multipart/form-data" class="form-stack">{% csrf_token %}<label>CSV file, up to 64 KB<input type="file" name="file" accept=".csv,text/csv" required></label><button class="btn dark">Preview upload</button></form>{% endif %}
+<a class="link" href="{% url 'marks' offering.pk %}">Back to marks</a></div>{% endblock %}

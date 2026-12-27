@@ -1,0 +1,159 @@
+from django.contrib import messages
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.crypto import constant_time_compare
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from .forms import CodeForm
+from .models import AccessCode, Account, AuditEvent, Enrollment, Offering, Role
+from .security import allow_attempt, digest, issue_code, recovery_targets
+
+
+def public(request, page="home"):
+    return render(request, f"public/{page}.html", {"page": page})
+
+
+@never_cache
+def signin(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
+    form.fields["username"].label = "Registration number or staff username"
+    if request.method == "POST":
+        if not allow_attempt(request, "login", request.POST.get("username", "")):
+            return HttpResponse("Too many attempts. Please try again in ten minutes.", status=429)
+        if form.is_valid():
+            login(request, form.get_user())
+            return redirect("dashboard")
+    return render(request, "auth/signin.html", {"form": form})
+
+
+@require_POST
+def signout(request):
+    logout(request)
+    return redirect("home")
+
+
+@never_cache
+def redeem(request):
+    data = request.POST if request.method == "POST" else None
+    form = CodeForm(data)
+    passwords = SetPasswordForm(None, data=data)
+    if request.method == "POST" and form.is_valid():
+        identifier = form.cleaned_data["identifier"]
+        if not allow_attempt(request, "redeem", identifier):
+            return HttpResponse("Too many attempts. Try again in ten minutes.", status=429)
+        with transaction.atomic():
+            grant = AccessCode.objects.select_related("account").filter(
+                account__username=identifier, account__is_active=True, expires__gt=timezone.now()).first()
+            if grant and constant_time_compare(grant.digest, digest(form.cleaned_data["code"])):
+                passwords = SetPasswordForm(grant.account, data=data)
+                if passwords.is_valid():
+                    passwords.save()
+                    AuditEvent.objects.create(actor=grant.account, target=grant.account, action="Single-use code redeemed")
+                    grant.delete()
+                    messages.success(request, "Password saved. Sign in with your new password.")
+                    return redirect("signin")
+            else:
+                form.add_error(None, "The identifier or code is invalid or expired.")
+    # Avoid validating password fields against an unknown account when rendering errors.
+    if passwords.user is None:
+        passwords = SetPasswordForm(None)
+    return render(request, "auth/redeem.html", {"form": form, "passwords": passwords})
+
+
+@never_cache
+@login_required
+def dashboard(request):
+    user = request.user
+    context = {"student": user.role == Role.STUDENT, "teacher": user.role == Role.TEACHER and not user.is_superuser,
+               "manager": user.is_superuser or user.role in [Role.REGISTRAR, Role.ADMIN],
+               "registrar": user.is_superuser or user.role == Role.REGISTRAR}
+    if context["student"]:
+        enrollment = Enrollment.objects.select_related("section", "term").filter(student=user, term__current=True).first()
+        context["enrollment"] = enrollment
+        from .models import ReportRelease
+        from django.db.models import OuterRef, Subquery
+        latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id")).order_by("-version")
+        context["reports"] = ReportRelease.objects.filter(reportsnapshot__student=user).filter(
+            pk=Subquery(latest.values("pk")[:1])).order_by("-published")
+        if enrollment:
+            context["offerings"] = Offering.objects.select_related("subject").filter(
+                term=enrollment.term, section=enrollment.section).order_by("subject__name")
+    elif context["teacher"]:
+        context["offerings"] = Offering.objects.select_related("term", "section", "subject").filter(
+            teachers=user, term__current=True).order_by("section__level", "subject__name")
+    if user.role == Role.PRINCIPAL:
+        from .models import Section, Term
+        context["review_sections"] = Section.objects.all()
+        context["review_term"] = Term.objects.filter(current=True).first()
+    return render(request, "portal/dashboard.html", context)
+
+
+@never_cache
+@login_required
+def roster(request, pk):
+    if request.user.role != Role.TEACHER:
+        raise PermissionDenied
+    offering = get_object_or_404(Offering.objects.select_related("term","section","subject"),
+                                 pk=pk, teachers=request.user, term__current=True)
+    query = request.GET.get("q", "").strip()[:150]
+    rows = Enrollment.objects.select_related("student").filter(term=offering.term, section=offering.section)
+    if query:
+        rows = rows.filter(Q(student__first_name__icontains=query) | Q(student__last_name__icontains=query)
+                           | Q(student__username__icontains=query))
+    template = "partials/roster.html" if request.headers.get("HX-Request") == "true" else "portal/roster.html"
+    return render(request, template, {"offering": offering, "rows": rows.order_by("student__last_name"), "q": query})
+
+
+@never_cache
+@login_required
+def recovery(request):
+    if not (request.user.is_superuser or request.user.role == Role.REGISTRAR):
+        raise PermissionDenied
+    options = recovery_targets(request.user)
+    code = target = None
+    if request.method == "POST":
+        with transaction.atomic():
+            target = get_object_or_404(options, pk=posted_account_id(request))
+            code = issue_code(request.user, target)
+    return render(request, "portal/recovery.html", {"accounts": options.order_by("username"), "code": code, "target": target})
+
+
+@never_cache
+@login_required
+def roles(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    accounts = Account.objects.filter(is_active=True, is_superuser=False).exclude(role=Role.STUDENT)
+    if request.method == "POST":
+        with transaction.atomic():
+            target = get_object_or_404(accounts, pk=posted_account_id(request))
+            new_role = request.POST.get("role")
+            if new_role not in [Role.TEACHER, Role.ADMIN, Role.REGISTRAR, Role.PRINCIPAL]:
+                raise PermissionDenied
+            old_role = target.role
+            if new_role != old_role:
+                target.role = new_role
+                target.is_staff = new_role in [Role.REGISTRAR, Role.ADMIN, Role.PRINCIPAL]
+                target.save(update_fields=["role", "is_staff"])
+                AccessCode.objects.filter(account=target).delete()
+                AuditEvent.objects.create(actor=request.user, target=target, action=f"Role: {old_role} → {new_role}")
+        messages.success(request, "Staff access saved.")
+        return redirect("roles")
+    return render(request, "portal/roles.html", {"accounts": accounts.order_by("username")})
+
+
+def posted_account_id(request):
+    value = request.POST.get("account", "")
+    if not value.isascii() or not value.isdigit() or len(value) > 18:
+        raise PermissionDenied
+    return int(value)

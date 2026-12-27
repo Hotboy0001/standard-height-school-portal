@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Principal review · {{ term }}</p><h1>{{ section }} <em>reports.</em></h1>
+{% for student, result in rows %}<details class="prose-panel"><summary>{{ student }} · {{ result.average|default:"Incomplete" }} · Position {{ result.position|default:"Pending" }}</summary>{% include "reports/subjects.html" %}</details>{% empty %}<p>No enrollments.</p>{% endfor %}
+{% if changes %}<h2>Recent mark changes</h2>{% for change in changes %}<p>{{ change.score.enrollment.student }} · {{ change.score.offering.subject }} · {{ change.actor }} · {{ change.before }} → {{ change.after }} · {{ change.reason }}</p>{% endfor %}{% endif %}
+{% if rows %}<form method="post" action="{% url 'approve' section.pk term.pk %}">{% csrf_token %}<input type="hidden" name="fingerprint" value="{{ fingerprint }}"><button class="btn dark">Approve and publish</button></form>{% endif %}</div>{% endblock %}

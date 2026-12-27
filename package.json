@@ -1,0 +1,1 @@
+{"name":"shis-foundation","private":true,"scripts":{"build":"tailwindcss -i assets/site.css -o static/site.css --minify && node assets/vendor.cjs"},"devDependencies":{"tailwindcss":"3.4.17","htmx.org":"2.0.8"}}

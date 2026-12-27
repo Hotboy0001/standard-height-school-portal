@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}{% block content %}
+<div class="wrap article"><p class="kicker">Teacher workspace</p><h1>{{ offering.subject }} <em>marks.</em></h1>
+<p>{{ offering.section }} · {{ offering.term }}</p>
+<p><a class="btn dark" href="{% url 'import-marks' offering.pk %}">Upload CSV</a></p>
+<table><thead><tr><th>Student</th><th>Test /30</th><th>Note /10</th><th>Exam /60</th><th>Action</th></tr></thead>
+<tbody>{% for student, score in rows %}<tr><td>{{ student.student }}</td><td>{{ score.test|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.note|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.exam|default_if_none:"Pending"|default:"Pending" }}</td><td><a class="link" href="{% url 'edit-mark' offering.pk student.pk %}">Edit</a></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

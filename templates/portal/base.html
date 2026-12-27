@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block nav %}<nav class="public-nav" aria-label="Portal"><a href="/portal/">Dashboard</a><form action="/sign-out/" method="post">{% csrf_token %}<button class="btn outline">Sign out</button></form></nav>{% endblock %}
