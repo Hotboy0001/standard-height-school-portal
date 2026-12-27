@@ -1,0 +1,7 @@
+.table-scroll { overflow-x: auto; }
+.form-stack textarea { width: 100%; border: 1px solid #889a8d; border-radius: 4px; padding: .7rem; }
+.prose-panel { margin-bottom: 1rem; }
+@media (max-width: 720px) {
+  .article table { font-size: .85rem; }
+  .article th, .article td { padding: .6rem .35rem; }
+}

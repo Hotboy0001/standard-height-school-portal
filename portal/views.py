@@ -80,11 +80,12 @@ def dashboard(request):
     if context["student"]:
         enrollment = Enrollment.objects.select_related("section", "term").filter(student=user, term__current=True).first()
         context["enrollment"] = enrollment
-        from .models import ReportRelease
-        from django.db.models import OuterRef, Subquery
+        from .models import ReportHold, ReportRelease
+        from django.db.models import Exists, OuterRef, Subquery
         latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id")).order_by("-version")
+        holds = ReportHold.objects.filter(student=user, term_id=OuterRef("term_id"), released__isnull=True)
         context["reports"] = ReportRelease.objects.filter(reportsnapshot__student=user).filter(
-            pk=Subquery(latest.values("pk")[:1])).order_by("-published")
+            pk=Subquery(latest.values("pk")[:1])).annotate(held=Exists(holds)).order_by("-published")
         if enrollment:
             context["offerings"] = Offering.objects.select_related("subject").filter(
                 term=enrollment.term, section=enrollment.section).order_by("subject__name")
@@ -138,18 +139,20 @@ def roles(request):
         with transaction.atomic():
             target = get_object_or_404(accounts, pk=posted_account_id(request))
             new_role = request.POST.get("role")
-            if new_role not in [Role.TEACHER, Role.ADMIN, Role.REGISTRAR, Role.PRINCIPAL]:
+            if new_role not in [Role.TEACHER, Role.ADMIN, Role.REGISTRAR, Role.PRINCIPAL,
+                                Role.FINANCE, Role.ACADEMIC, Role.OPERATIONS]:
                 raise PermissionDenied
             old_role = target.role
             if new_role != old_role:
                 target.role = new_role
-                target.is_staff = new_role in [Role.REGISTRAR, Role.ADMIN, Role.PRINCIPAL]
+                target.is_staff = new_role != Role.TEACHER
                 target.save(update_fields=["role", "is_staff"])
                 AccessCode.objects.filter(account=target).delete()
                 AuditEvent.objects.create(actor=request.user, target=target, action=f"Role: {old_role} → {new_role}")
         messages.success(request, "Staff access saved.")
         return redirect("roles")
-    return render(request, "portal/roles.html", {"accounts": accounts.order_by("username")})
+    return render(request, "portal/roles.html", {"accounts": accounts.order_by("username"),
+                  "role_choices": [(key, label) for key, label in Role.choices if key != Role.STUDENT]})
 
 
 def posted_account_id(request):

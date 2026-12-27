@@ -6,7 +6,7 @@ Run `python manage.py seed_school` after migrations to create fictional sections
 
 Every section uses Test /30, Note /10 and Exam /60, half marks, equal subject weights, the A–F cutoffs described below, and Principal approval. Teachers open assigned rosters to enter marks. The Principal opens each section under Principal review. Student reports remain private to the student.
 
-The seed preserves existing scores and passwords. Newly generated credentials are in `local/demo-logins.json`. Fee records, timetables, syllabuses and check-ins remain planned for Phase 3.
+The seed preserves existing scores and passwords. Newly generated credentials are in `local/demo-logins.json`. Run `python manage.py seed_operations` for fictional fee and academic operations examples.
 
 ## SS1 Science report-card pilot
 
@@ -20,9 +20,9 @@ After migrating, run `.\.venv\Scripts\python manage.py seed_pilot` from the proj
 
 The pilot uses Test /30, Note /10 and Exam /60. Grade cutoffs are A 70, B 60, C 50, D 40 and F below 40. Subjects count equally. The displayed average has one decimal place. Ranking uses exact averages and shared positions with gaps. One missing mark can keep positions pending for the entire class until the subject is complete.
 
-Run `python manage.py test portal` for the foundation and report tests. The pilot uses fictional records locally. Fee holds and other phase 3 operations remain future work.
+Run `python manage.py test portal` for the foundation and report tests. The pilot uses fictional records locally. Daily operations are described below.
 
-A local foundation for the public school site and portal. The four public pages, authentication, registration, term setup, enrollment, teacher assignments, dashboards and roster filtering are implemented. Report cards and daily operations belong to later milestones.
+A local foundation for the public school site and portal. The four public pages, authentication, registration, term setup, enrollment, teacher assignments, dashboards and roster filtering are implemented. Report cards and daily operations are available in the portal.
 
 ## Run the fictional school
 
@@ -76,3 +76,24 @@ Tests use a temporary database. They exercise teacher scope for full pages and f
 ## Deployment boundary
 
 Use fictional records on loopback. Before using real records, verify HTTPS, host and proxy settings, secure cookies, server-side access controls, audit history and an encrypted off-instance restore. Confirm AWS coverage and run the release-day load test before school-wide rollout. The local server has no production TLS or backup scheduler and uses no AWS resources.
+
+
+## Daily operations
+
+After `seed_school`, run `python manage.py seed_operations`. Demo credentials for
+`finance.demo`, `academic.demo` and `operations.demo` are in the local credentials file.
+The seed adds SS1 Science fee entries, a timetable and sample syllabus PDFs.
+
+- Finance staff record charges, payments and signed adjustments in naira. Set the
+  standard deadline on the term in School setup. An individual extension changes
+  the deadline immediately. An overdue positive balance permits a term hold.
+  Finance staff manually release holds after verification.
+- Academic staff use School setup to publish PDFs and manage timetable slots.
+  Teachers record weekly progress for assigned offerings. Enrolled students can
+  read the official syllabus and progress updates.
+- Teachers confirm one check-in per day. The server uses Africa/Lagos time and
+  marks arrivals from 8:00 a.m. late. Operations staff see the daily arrival list.
+- Students can print a published report using the browser print dialog.
+
+All examples use fictional data. Production still requires HTTPS, deployment
+security, backup restoration and load testing.

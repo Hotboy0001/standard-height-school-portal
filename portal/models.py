@@ -11,6 +11,9 @@ class Role(models.TextChoices):
     REGISTRAR = "registrar", "Registrar"
     ADMIN = "admin", "School administrator"
     PRINCIPAL = "principal", "Principal"
+    FINANCE = "finance", "Finance administrator"
+    ACADEMIC = "academic", "Academic administrator"
+    OPERATIONS = "operations", "Operations administrator"
 
 
 class Section(models.Model):
@@ -36,6 +39,7 @@ class Account(AbstractUser):
 class Term(models.Model):
     name = models.CharField(max_length=80, unique=True)
     current = models.BooleanField(default=False)
+    fee_deadline = models.DateField(null=True, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["current"], condition=Q(current=True), name="one_current_term")]
@@ -141,3 +145,6 @@ class ReportSnapshot(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["release", "student"], name="unique_snapshot")]
+
+
+from .operations_models import CheckIn, FeeEntry, FeeExtension, ReportHold, ScheduleSlot, Syllabus, WeeklyProgress

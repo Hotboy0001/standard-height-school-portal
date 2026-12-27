@@ -1,4 +1,7 @@
 {% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ release.term }} · Version {{ release.version }}</p><h1>My <em>report.</em></h1>
 <h2>{{ user.get_full_name }}</h2>{% if result.incomplete %}<p class="notice">Incomplete · Required marks are pending.</p>{% endif %}
 <div class="table-scroll">{% include "reports/subjects.html" %}</div>
-<p>Term average: {{ result.average|default:"Pending" }} · Class position: {{ result.position|default:"Pending" }}</p></div>{% endblock %}
+<p>Term average: {{ result.average|default:"Pending" }} · Class position: {{ result.position|default:"Pending" }}</p>
+<button class="btn dark print-button" type="button" onclick="window.print()">Print report</button>
+<style>@media print { .mast, footer, .skip, .print-button, .notice { display:none } body { background:white; color:black } .wrap { padding:0 } }</style>
+</div>{% endblock %}

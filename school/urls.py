@@ -3,8 +3,17 @@ from django.urls import path
 from django.views.generic import RedirectView
 from portal import views
 from portal import report_views
+from portal import operations_views as operations
 
 urlpatterns = [
+    path("portal/fees/", operations.my_fees, name="my-fees"),
+    path("portal/finance/", operations.finance, name="finance"),
+    path("portal/holds/<int:pk>/release/", operations.unlock, name="unlock"),
+    path("portal/academics/", operations.academics, name="academics"),
+    path("portal/syllabuses/<int:pk>/", operations.syllabus_file, name="syllabus-file"),
+    path("portal/progress/<int:pk>/", operations.progress_edit, name="progress"),
+    path("portal/check-in/", operations.checkin, name="checkin"),
+    path("portal/attendance/", operations.attendance, name="attendance"),
     path("portal/marks/<int:pk>/", report_views.marks, name="marks"),
     path("portal/marks/<int:pk>/edit/<int:student_pk>/", report_views.edit_mark, name="edit-mark"),
     path("portal/marks/<int:pk>/upload/", report_views.imports, name="import-marks"),

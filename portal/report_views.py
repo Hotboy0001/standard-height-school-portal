@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .models import AuditEvent, Enrollment, Offering, ReportRelease, ReportSnapshot, Role, Score, ScoreChange
+from .models import AuditEvent, Enrollment, Offering, ReportHold, ReportRelease, ReportSnapshot, Role, Score, ScoreChange
 from .reports import calculate, class_data, fingerprint, publish
 
 
@@ -118,6 +118,8 @@ def report(request, pk):
     if request.user.role != Role.STUDENT:
         raise PermissionDenied
     release = get_object_or_404(ReportRelease, pk=pk)
+    if ReportHold.objects.filter(student=request.user, term=release.term, released__isnull=True).exists():
+        raise PermissionDenied("Report access is on hold. Please check your fee account.")
     latest = ReportRelease.objects.filter(section=release.section, term=release.term).order_by("-version").first()
     if latest.pk != release.pk:
         raise PermissionDenied

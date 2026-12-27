@@ -6,6 +6,7 @@ from django.db import transaction
 
 from .forms import RegistrationForm
 from .models import AccessCode, Account, AuditEvent, Enrollment, Offering, Role, Section, Subject, Term
+from . import operations_admin
 
 
 def registrar(user):

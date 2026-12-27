@@ -1,0 +1,5 @@
+<div id="checkin-status" aria-live="polite">
+{% if record %}<p class="notice">Checked in at {{ record.time }} · {% if record.late %}Late{% else %}On time{% endif %}</p>
+{% else %}<p>Confirm your arrival for today. Check-ins from 8:00 a.m. count as late.</p>
+<form method="post" hx-post="{% url 'checkin' %}" hx-target="#checkin-status" hx-swap="outerHTML">{% csrf_token %}<button class="btn dark">Confirm check-in</button></form>{% endif %}
+</div>

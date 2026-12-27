@@ -1,0 +1,9 @@
+<section class="explore"><h2>School operations</h2><div class="actions">
+{% if user.role == "student" %}<a class="btn outline" href="{% url 'my-fees' %}">My fees</a>{% endif %}
+{% if user.role == "student" or user.role == "teacher" or user.role == "academic" or user.is_superuser %}
+<a class="btn outline" href="{% url 'academics' %}">Timetable and syllabuses</a>{% endif %}
+{% if user.role == "teacher" %}<a class="btn outline" href="{% url 'checkin' %}">Daily check-in</a>{% endif %}
+{% if user.role == "finance" or user.is_superuser %}<a class="btn outline" href="{% url 'finance' %}">Finance workspace</a>{% endif %}
+{% if user.role == "operations" or user.is_superuser %}<a class="btn outline" href="{% url 'attendance' %}">Teacher arrivals</a>{% endif %}
+{% if user.role == "academic" %}<a class="btn outline" href="{% url 'academics' %}">Academic administration</a>{% endif %}
+</div></section>

@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ today }}</p><h1>Teacher <em>arrivals.</em></h1>
+<table><thead><tr><th>Teacher</th><th>Time</th><th>Status</th></tr></thead><tbody>{% for record in records %}
+<tr><td>{{ record.teacher }}</td><td>{{ record.time }}</td><td>{% if record.late %}Late{% else %}On time{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">No check-ins today.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

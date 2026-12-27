@@ -1,0 +1,3 @@
+{% extends "portal/base.html" %}{% load static %}{% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>{% endblock %}
+{% block content %}<div class="authbox"><p class="kicker">Teacher attendance</p><h1>Daily <em>check-in.</em></h1>
+{% include "operations/checkin_status.html" %}</div>{% endblock %}
