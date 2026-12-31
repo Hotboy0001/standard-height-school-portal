@@ -410,3 +410,10 @@ has changed since submission.
 Run `python manage.py test portal.test_biodata` for permission, export,
 completeness and approval tests. Use fictional records until the deployment
 privacy and backup checks are complete.
+
+
+### Sign-in artwork
+
+`static/campus-architecture.webp` is a WebP conversion of *Hezekiah Oluwasanmi Library at OAU* by Eminence190, released under CC0. The photograph is credited on the sign-in page and depicts Obafemi Awolowo University. `static/school-crest.webp` is a small rendition of the existing school logo in `assets/standard-height-logo.jpg`.
+
+- [Original photograph and license](https://commons.wikimedia.org/wiki/File:Hezekiah_Oluwasanmi_Library_at_OAU.jpg)

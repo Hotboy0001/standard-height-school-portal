@@ -1,0 +1,9 @@
+{% extends "public/base.html" %}
+{% block title %}Access restricted · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <h1>Access restricted</h1>
+  <p>This page is unavailable to your account. If you need access for your work, ask the school office.</p>
+  <p><a class="link" href="{% url 'dashboard' %}">Return to the school portal</a></p>
+</div>
+{% endblock %}

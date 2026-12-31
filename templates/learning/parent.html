@@ -1,3 +1,23 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Parent portal</p><h1>My children</h1>
-<p><a class="btn outline" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a></p>
-<div class="cards">{% for child in students %}{% url 'parent-child' child.pk as child_url %}{% include "partials/card.html" with url=child_url title=child.get_full_name summary=child.username symbol="◎" %}{% empty %}<p>No verified children are linked. Visit the registrar for help.</p>{% endfor %}</div></div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}My children · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head"><div><h1>My children</h1></div></header>
+  <ul class="task-list">
+    {% for child in students %}
+      <li>
+        <div><a class="link" href="{% url 'parent-child' child.pk %}">{{ child.get_full_name|default:child.username }}</a>
+          <p class="record-id">{{ child.username }}</p></div>
+        <div class="actions">
+          <a class="link" href="{% url 'parent-child' child.pk %}#published-reports">Reports<span class="sr-only"> for {{ child }}</span></a>
+          <a class="link" href="{% url 'parent-fees' child.pk %}">Fees<span class="sr-only"> for {{ child }}</span></a>
+          <a class="link" href="{% url 'parent-attendance' child.pk %}">Attendance<span class="sr-only"> for {{ child }}</span></a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="empty-state">No students are linked to this account. Ask the registrar to verify your guardian link.</li>
+    {% endfor %}
+  </ul>
+  <a class="link" href="{% url 'biodata-dashboard' %}">View biodata and change requests</a>
+</div>
+{% endblock %}

@@ -43,7 +43,7 @@ def entry_row(enrollment, day, entry):
     if entry:
         initial.update(status=entry.status if entry.status != "excused" else "pending",
                        arrival=entry.arrival, excuse_reason=entry.excuse_reason)
-    return {"enrollment": enrollment, "day": day, "entry": entry, "form": EntryForm(initial=initial)}
+    return {"enrollment": enrollment, "day": day, "entry": entry, "form": EntryForm(initial=initial, auto_id=f"attendance-{enrollment.pk}-%s")}
 
 
 @never_cache
@@ -89,7 +89,7 @@ def mark(request, pk, enrollment_pk):
     enrollment = get_object_or_404(Enrollment.objects.select_related("student"), pk=enrollment_pk,
                                    section=assignment.section, term=assignment.term)
     day = parse_day(request.POST.get("date"))
-    form = EntryForm(request.POST)
+    form = EntryForm(request.POST, auto_id=f"attendance-{enrollment.pk}-%s")
     if form.is_valid():
         try:
             entry = save_attendance(request.user, enrollment, day, form.cleaned_data["status"],

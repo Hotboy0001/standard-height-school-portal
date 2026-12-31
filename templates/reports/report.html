@@ -1,30 +1,57 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article report-card"><p class="kicker">{{ result.presentation.term|default:release.term }} · Version {{ release.version }}</p>
-{% if result.presentation %}{% with pres=result.presentation %}
-<img class="report-logo" src="data:image/png;base64,{{ pres.logo }}" alt="Standard Height school logo">
-<h1>Term report</h1><h2>{{ pres.student }}</h2><p>{{ pres.section }} · {{ pres.registration }}</p>
-{% endwith %}{% else %}<h1>Term report</h1><h2>{{ report_student.get_full_name|default:report_student.username }}</h2>{% endif %}
-{% if result.incomplete %}<p class="notice">Incomplete · Required marks are pending.</p>{% endif %}
-<div class="table-scroll">{% include "reports/subjects.html" %}</div>
-{% if result.subject_remarks %}<h2>Subject teacher remarks</h2>
-{% for item in result.subject_remarks %}<section><h3>{{ item.subject }} · {{ item.name }}</h3><p>{{ item.text|linebreaksbr }}</p></section>{% endfor %}{% endif %}
-<p>Term average: {{ result.average|default:"Pending" }} · Class position: {{ result.position|default:"Pending" }}</p>
-{% if result.presentation %}{% with pres=result.presentation %}
-<h2>Attendance</h2><p>Through {{ pres.attendance.through }} · School days {{ pres.attendance.school_days }}</p>
-<p>Present {{ pres.attendance.present }} · Absent {{ pres.attendance.absent }} · Late {{ pres.attendance.late }} ·
-Excused {{ pres.attendance.excused }} · Pending {{ pres.attendance.pending }} · Not recorded {{ pres.attendance.not_recorded }}</p>
-{% if result.conduct %}<h2>Conduct</h2>
-<div class="table-scroll"><table><thead><tr><th>Trait</th><th>Rating</th></tr></thead><tbody>
-{% for trait in result.conduct.traits %}<tr><td>{{ trait.label }}</td><td>{{ trait.value }} / 5 · {{ trait.description }}</td></tr>{% endfor %}
-</tbody></table></div><p>{{ result.conduct.comment|linebreaksbr }}</p>
-<p>{{ result.conduct.teacher }} · Updated {{ result.conduct.updated|slice:":10" }}</p>{% endif %}
-<h2>Class Teacher’s comment</h2><p>{{ pres.teacher_comment|linebreaksbr }}</p>
-<img class="report-signature" src="data:image/png;base64,{{ pres.teacher_image }}" alt="Class Teacher signature">
-<p>{{ pres.teacher }} · Signed {{ pres.teacher_signed|slice:":10" }}</p>
-<h2>Principal’s remark</h2><p>{{ pres.principal_remark|linebreaksbr }}</p>
-<img class="report-signature" src="data:image/png;base64,{{ pres.principal_image }}" alt="Principal signature">
-<p>{{ pres.principal }} · Signed {{ pres.principal_signed|slice:":10" }}</p>{% endwith %}{% endif %}
-<div class="actions print-button"><a class="btn dark" href="{% url 'report-pdf' release.pk report_student.pk %}">Download PDF</a>
-<button class="btn outline" type="button" onclick="window.print()">Print report</button></div>
-<style>.report-logo{width:110px;height:110px;object-fit:contain}.report-signature{width:160px;height:65px;object-fit:contain}
-@media print { .mast, footer, .skip, .print-button, .notice { display:none } body { background:white;color:black } .wrap { padding:0 } }</style>
-</div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}Term report · Standard Height{% endblock %}
+{% block content %}
+<article class="wrap article report-card">
+  <header class="page-head">
+    <div>
+      <p class="kicker">{{ result.presentation.term|default:release.term }} · Version {{ release.version }}</p>
+      <h1>Term report</h1>
+      <p>{{ result.presentation.student|default:report_student }} · {{ result.presentation.registration|default:report_student.username }}</p>
+      <p>{{ result.presentation.section|default:release.section }}</p>
+    </div>
+    {% if result.presentation.logo %}<img class="report-logo" src="data:image/png;base64,{{ result.presentation.logo }}" alt="Standard Height school logo">{% endif %}
+    <div class="actions print-button">
+      <a class="btn dark" href="{% url 'report-pdf' release.pk report_student.pk %}">Download PDF</a>
+      <button class="btn outline" type="button" data-print>Print report</button>
+    </div>
+  </header>
+  {% if result.incomplete %}<p class="notice">Incomplete report · Required marks are pending.</p>{% endif %}
+  <dl class="metrics">
+    <div><dt>Term average</dt><dd>{{ result.average|default_if_none:"Pending" }}</dd></div>
+    <div><dt>Class position</dt><dd>{{ result.position|default_if_none:"Pending" }}</dd></div>
+  </dl>
+  <div class="table-scroll" role="region" aria-label="Subject results" tabindex="0">{% include "reports/subjects.html" %}</div>
+  {% if result.subject_remarks %}
+    <h2>Subject teacher remarks</h2>
+    {% for item in result.subject_remarks %}
+      <section class="review-row"><h3>{{ item.subject }} · {{ item.name }}</h3><p>{{ item.text|linebreaksbr }}</p></section>
+    {% endfor %}
+  {% endif %}
+  {% if result.presentation %}{% with pres=result.presentation %}
+    <h2>Attendance</h2>
+    <p>Through {{ pres.attendance.through }} · {{ pres.attendance.school_days }} school days</p>
+    <p>Present {{ pres.attendance.present }} · Absent {{ pres.attendance.absent }} · Late {{ pres.attendance.late }} ·
+       Excused {{ pres.attendance.excused }} · Pending {{ pres.attendance.pending }} · Not recorded {{ pres.attendance.not_recorded }}</p>
+    {% if result.conduct %}
+      <h2>Conduct</h2>
+      <div class="table-scroll" role="region" aria-label="Conduct ratings" tabindex="0">
+        <table class="data-table"><thead><tr><th scope="col">Trait</th><th scope="col">Rating</th></tr></thead>
+          <tbody>{% for trait in result.conduct.traits %}<tr><th scope="row">{{ trait.label }}</th><td>{{ trait.value }} / 5 · {{ trait.description }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <p>{{ result.conduct.comment|linebreaksbr }}</p>
+      <p>{{ result.conduct.teacher }} · Updated {{ result.conduct.updated|slice:":10" }}</p>
+    {% endif %}
+    <div class="report-signatures">
+      <section><h2>Class teacher’s comment</h2>
+        <p>{{ pres.teacher_comment|linebreaksbr }}</p>
+        <img class="report-signature" src="data:image/png;base64,{{ pres.teacher_image }}" alt="Class teacher signature">
+        <p>{{ pres.teacher }} · Signed {{ pres.teacher_signed|slice:":10" }}</p></section>
+      <section><h2>Principal’s remark</h2>
+        <p>{{ pres.principal_remark|linebreaksbr }}</p>
+        <img class="report-signature" src="data:image/png;base64,{{ pres.principal_image }}" alt="Principal signature">
+        <p>{{ pres.principal }} · Signed {{ pres.principal_signed|slice:":10" }}</p></section>
+    </div>
+  {% endwith %}{% endif %}
+</article>
+{% endblock %}

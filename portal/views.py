@@ -1,10 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.contrib.auth.forms import SetPasswordForm
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -12,7 +12,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .forms import CodeForm
+from .forms import CodeForm, PortalSignInForm, SIGNIN_ROLE_HINTS
 from .models import AccessCode, Account, AuditEvent, Enrollment, Offering, Role
 from .security import allow_attempt, digest, issue_code, recovery_targets
 
@@ -25,15 +25,22 @@ def public(request, page="home"):
 def signin(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
-    form.fields["username"].label = "Registration number or school username"
-    if request.method == "POST":
-        if not allow_attempt(request, "login", request.POST.get("username", "")):
-            return HttpResponse("Too many attempts. Please try again in ten minutes.", status=429)
-        if form.is_valid():
-            login(request, form.get_user())
-            return redirect("dashboard")
-    return render(request, "auth/signin.html", {"form": form})
+    data = request.POST if request.method == "POST" else None
+    selected = data.get("role_hint") if data is not None else None
+    hint = selected if selected in SIGNIN_ROLE_HINTS else "student"
+    context = {"role_hints": SIGNIN_ROLE_HINTS, "role_hint": hint}
+    if data is not None:
+        identifier = data.get("username", "")
+        if not allow_attempt(request, "login", identifier):
+            # Rendering an unbound form avoids validating credentials on a throttled request.
+            context.update(form=PortalSignInForm(request, initial={"username": identifier[:150]}),
+                           rate_limited=True)
+            return render(request, "auth/signin.html", context, status=429)
+    form = PortalSignInForm(request, data=data)
+    if data is not None and form.is_valid():
+        login(request, form.get_user())
+        return redirect("dashboard")
+    return render(request, "auth/signin.html", {**context, "form": form})
 
 
 @require_POST
@@ -76,6 +83,8 @@ def dashboard(request):
     user = request.user
     if user.role == Role.GUARDIAN:
         return redirect("parent-dashboard")
+    if user.role == Role.FINANCE and not user.is_superuser:
+        return redirect("finance")
     context = {"student": user.role == Role.STUDENT, "teacher": user.role == Role.TEACHER and not user.is_superuser,
                "manager": user.is_superuser or user.role in [Role.REGISTRAR, Role.ADMIN],
                "registrar": user.is_superuser or user.role == Role.REGISTRAR}
@@ -90,11 +99,29 @@ def dashboard(request):
         context["reports"] = ReportRelease.objects.filter(reportsnapshot__student=user).filter(
             pk=Subquery(latest.values("pk")[:1])).annotate(held=Exists(holds)).order_by("-published")
         if enrollment:
+            from .operations import deadline_for
+            context["fee_deadline"] = deadline_for(user, enrollment.term)
             context["offerings"] = Offering.objects.select_related("subject").filter(
                 term=enrollment.term, section=enrollment.section).order_by("subject__name")
     elif context["teacher"]:
-        context["offerings"] = Offering.objects.select_related("term", "section", "subject").filter(
-            teachers=user, term__current=True).order_by("section__level", "subject__name")
+        from .models import Score
+        offerings = list(Offering.objects.select_related("term", "section", "subject").filter(
+            teachers=user, term__current=True).order_by("section__level", "subject__name"))
+        enrollment_counts = {
+            row["section_id"]: row["total"] for row in Enrollment.objects.filter(
+                term__current=True, section_id__in={offering.section_id for offering in offerings}
+            ).values("section_id").annotate(total=Count("pk"))
+        }
+        entered = {
+            row["offering_id"]: row["test_count"] + row["note_count"] + row["exam_count"]
+            for row in Score.objects.filter(offering__in=offerings,
+                enrollment__section_id=F("offering__section_id"), enrollment__term_id=F("offering__term_id")
+            ).values("offering_id").annotate(test_count=Count("test"), note_count=Count("note"), exam_count=Count("exam"))
+        }
+        for offering in offerings:
+            offering.student_count = enrollment_counts.get(offering.section_id, 0)
+            offering.missing_components = offering.student_count * 3 - entered.get(offering.pk, 0)
+        context["offerings"] = sorted(offerings, key=lambda offering: -offering.missing_components)
     if user.role == Role.PRINCIPAL:
         from .models import Section, Term
         context["review_sections"] = Section.objects.all()

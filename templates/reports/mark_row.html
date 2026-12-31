@@ -1,0 +1,26 @@
+<tr data-grade-row data-missing="{{ row.missing }}">
+  <th scope="row" class="pinned">
+    <div>{{ row.enrollment.student }}</div>
+    <div class="record-id">{{ row.enrollment.student.username }}</div>
+  </th>
+  {% include "partials/score_input.html" with field=row.form.test student=row.enrollment.student %}
+  {% include "partials/score_input.html" with field=row.form.note student=row.enrollment.student %}
+  {% include "partials/score_input.html" with field=row.form.exam student=row.enrollment.student %}
+  {% if after_publication %}
+    <td class="correction">
+      <label class="sr-only" for="{{ row.form.reason.id_for_label }}">Correction reason for {{ row.enrollment.student }}</label>
+      {{ row.form.reason }}{{ row.form.reason.errors }}
+    </td>
+  {% endif %}
+  <td><div class="grade-action">
+    {% if row.published %}{% include "partials/status_badge.html" with label="Published" tone="pass" %}
+    {% elif row.missing %}{% include "partials/status_badge.html" with label="Marks missing" tone="pending" %}
+    {% else %}{% include "partials/status_badge.html" with label="Draft complete" tone="neutral" %}{% endif %}
+    <form id="save-{{ row.enrollment.pk }}" method="post" action="{% url 'edit-mark' offering.pk row.enrollment.pk %}" data-save-grade>
+      {% csrf_token %}{{ row.form.revision }}
+      {{ row.form.non_field_errors }}
+      {% if reload %}<p><a class="link" href="{% url 'marks' offering.pk %}">Reload gradebook</a></p>{% endif %}
+      <button class="btn outline" aria-label="Save draft for {{ row.enrollment.student }}">Save draft</button>
+    </form>
+  </div></td>
+</tr>

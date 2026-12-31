@@ -1,23 +1,56 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Principal review · {{ term }}</p>
-<h1>{{ section }} reports</h1>
-{% if error %}<p class="notice">{{ error }}</p>{% endif %}
-<p>Each report needs all final subject remarks, complete conduct, a current Class Teacher sign-off and a Principal remark. Publishing selected reports leaves the others pending.</p>
-{% if fingerprint %}<form method="post" action="{% url 'approve' section.pk term.pk %}">{% csrf_token %}
-<input type="hidden" name="fingerprint" value="{{ fingerprint }}">
-{% for row in rows %}<section class="prose-panel"><h2>{{ row.enrollment.student }}</h2>
-<p>Average {{ row.result.average|default:"Incomplete" }} · Position {{ row.result.position|default:"Pending" }}</p>
-{% if row.missing_notes %}<p class="notice">Homework Note confirmation pending · {{ row.missing_notes|join:", " }}</p>{% endif %}
-<details><summary>{% if row.conduct_complete %}Conduct complete{% else %}Conduct incomplete{% endif %}</summary>
-{% for trait in row.conduct.traits %}<p>{{ trait.label }} · {{ trait.value|default:"Pending" }} · {{ trait.description }}</p>{% endfor %}
-<p>{{ row.conduct.comment|default:"Comment pending" }}</p></details>
-<details><summary>{% if row.missing_subjects %}Final subject remarks missing{% else %}Final subject remarks{% endif %}</summary>
-{% for subject in row.subjects %}<p>{{ subject.subject }} · {{ subject.name }} · {{ subject.text|default:"Pending" }}</p>{% endfor %}</details>
-{% if row.ready %}<p>Teacher: {{ row.signoff.teacher_name }} · {{ row.signoff.comment }}</p>
-<p>Principal remark: {{ row.signoff.principal_remark|default:"Pending" }}</p>
-<a class="link" href="{% url 'principal-remark' row.enrollment.pk %}">Write or edit final remark</a>
-{% else %}<p>Teacher sign-off pending or already published.</p>{% endif %}
-{% if row.publishable %}<p><label><input type="checkbox" name="students" value="{{ row.enrollment.pk }}"> Select for publication</label></p>{% endif %}
-<details><summary>Review subject marks</summary><div class="table-scroll">{% include "reports/subjects.html" with result=row.result %}</div></details>
-</section>{% empty %}<p>No students enrolled.</p>{% endfor %}
-<div class="actions"><button class="btn dark" name="mode" value="class">Approve and publish whole class</button>
-<button class="btn outline" name="mode" value="selected">Approve and publish selected</button></div></form>{% endif %}</div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}{{ section }} report review · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article no-print">
+  <header class="page-head">
+    <div><p class="kicker">{{ term }}</p><h1>{{ section }} report review</h1>
+      <p>Review final remarks, conduct, homework Note marks and class-teacher sign-off before publishing.</p></div>
+    {% if rows %}<button class="btn outline" type="button" data-print>Print review broadsheet</button>{% endif %}
+  </header>
+  {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+  {% if fingerprint %}
+    <form method="post" action="{% url 'approve' section.pk term.pk %}">
+      {% csrf_token %}<input type="hidden" name="fingerprint" value="{{ fingerprint }}">
+  {% endif %}
+  {% for row in rows %}
+    <section class="review-row">
+      <details>
+        <summary>
+          <strong>{{ row.enrollment.student }}</strong>
+          {% if row.publishable %}{% include "partials/status_badge.html" with label="Ready to publish" tone="pass" %}
+          {% elif row.signoff.published_at %}{% include "partials/status_badge.html" with label="Previously published" tone="neutral" %}
+          {% else %}{% include "partials/status_badge.html" with label="Review incomplete" tone="pending" %}{% endif %}
+          <span class="task-context">Average {{ row.result.average|default:"Pending" }} · Position {{ row.result.position|default:"Pending" }}</span>
+        </summary>
+        {% if row.missing_notes %}<p>Confirm homework Note marks · {{ row.missing_notes|join:", " }}</p>{% endif %}
+        <details><summary>{% if row.conduct_complete %}Conduct complete{% else %}Conduct incomplete{% endif %}</summary>
+          {% for trait in row.conduct.traits %}<p>{{ trait.label }} · {{ trait.value|default:"Pending" }} · {{ trait.description }}</p>{% endfor %}
+          <p>{{ row.conduct.comment|default:"Comment pending" }}</p>
+        </details>
+        <details><summary>{% if row.missing_subjects %}Final subject remarks missing{% else %}Final subject remarks{% endif %}</summary>
+          {% for subject in row.subjects %}<p>{{ subject.subject }} · {{ subject.name }} · {{ subject.text|default:"Pending" }}</p>{% endfor %}
+        </details>
+        {% if row.ready %}
+          <p>Class teacher · {{ row.signoff.teacher_name }} · {{ row.signoff.comment }}</p>
+          <p>Principal remark · {{ row.signoff.principal_remark|default:"Pending" }}</p>
+          <a class="link" href="{% url 'principal-remark' row.enrollment.pk %}">Write or edit final remark</a>
+        {% elif not row.signoff.published_at %}
+          <p>Current class-teacher signature required.</p>
+        {% endif %}
+        <div class="table-scroll">{% include "reports/subjects.html" with result=row.result %}</div>
+      </details>
+      {% if fingerprint and row.publishable %}
+        <label><input type="checkbox" name="students" value="{{ row.enrollment.pk }}"> Select {{ row.enrollment.student }} for publication</label>
+      {% endif %}
+    </section>
+  {% empty %}<p class="empty-state">No students are enrolled in this class. Ask the registrar to check school setup.</p>{% endfor %}
+  {% if fingerprint %}
+      <div class="actions">
+        <button class="btn dark" name="mode" value="selected">Publish selected reports</button>
+        <button class="btn outline" type="submit" name="mode" value="class">Publish whole class</button>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% if rows %}{% include "reports/broadsheet.html" %}{% endif %}
+{% endblock %}
