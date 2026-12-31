@@ -1,7 +1,42 @@
-{% extends "portal/base.html" %}{% block content %}
-<div class="wrap article"><p class="kicker">Teacher workspace</p><h1>{{ offering.subject }} <em>marks.</em></h1>
-<p>{{ offering.section }} · {{ offering.term }}</p>
-<p><a class="btn dark" href="{% url 'import-marks' offering.pk %}">Upload CSV</a></p>
-<table><thead><tr><th>Student</th><th>Test /30</th><th>Note /10</th><th>Exam /60</th><th>Action</th></tr></thead>
-<tbody>{% for student, score in rows %}<tr><td>{{ student.student }}</td><td>{{ score.test|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.note|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.exam|default_if_none:"Pending"|default:"Pending" }}</td><td><a class="link" href="{% url 'edit-mark' offering.pk student.pk %}">Edit</a></td></tr>{% endfor %}</tbody></table></div>
+{% extends "portal/base.html" %}
+{% block title %}{{ offering.subject }} gradebook · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head">
+    <div>
+      <p class="kicker">{{ offering.section }} · {{ offering.term }}</p>
+      <h1>{{ offering.subject }} gradebook</h1>
+      <p id="gradebook-help">Leave a missing mark blank. Use whole or half marks. Tab moves through fields. Alt + arrow moves between score cells.</p>
+      <p>Save each student’s draft here. The class teacher signs reports before the Principal publishes them.</p>
+    </div>
+    <div class="actions">
+      <a class="btn outline" href="{% url 'roster' offering.pk %}">View roster</a>
+      <a class="btn outline" href="{% url 'import-marks' offering.pk %}">Import CSV</a>
+      <a class="btn outline" href="{% url 'teacher-reports' %}">Report sign-offs</a>
+    </div>
+  </header>
+  {% if rows %}
+    <p id="gradebook-summary" class="task-context" data-gradebook-summary>{{ rows|length }} student{{ rows|length|pluralize }} · {{ missing }} missing score{{ missing|pluralize }}</p>
+    <div class="table-frame">
+      <div class="table-scroll" role="region" aria-label="Gradebook" aria-describedby="gradebook-help" tabindex="0" data-scroll>
+        <table class="data-table gradebook" data-gradebook>
+          <thead>
+            <tr>
+              <th scope="col" class="pinned">Student / Registration</th>
+              <th scope="col">Test / 30</th>
+              <th scope="col">Note / 10</th>
+              <th scope="col">Exam / 60</th>
+              {% if after_publication %}<th scope="col">Correction reason</th>{% endif %}
+              <th scope="col">Status and action</th>
+            </tr>
+          </thead>
+          <tbody>{% for row in rows %}{% include "reports/mark_row.html" %}{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+    <p role="status" data-gradebook-status></p>
+  {% else %}
+    <p class="empty-state">No students are enrolled in {{ offering.section }} for {{ offering.term }}. Ask the registrar to check the class roster.</p>
+  {% endif %}
+</div>
 {% endblock %}

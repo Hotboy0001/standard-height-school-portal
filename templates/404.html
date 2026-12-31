@@ -1,0 +1,9 @@
+{% extends "public/base.html" %}
+{% block title %}Page unavailable · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <h1>Page unavailable</h1>
+  <p>The link may have changed. Return to the portal and open the record again.</p>
+  <p><a class="link" href="{% url 'dashboard' %}">Return to the school portal</a></p>
+</div>
+{% endblock %}

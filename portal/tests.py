@@ -38,6 +38,19 @@ class FoundationTests(TestCase):
             self.assertEqual(self.client.post("/sign-in/", {"username": "missing", "password": "wrong"}).status_code, 200)
         self.assertEqual(self.client.post("/sign-in/", {"username": "missing", "password": "wrong"}).status_code, 429)
 
+    def test_signin_role_hint_does_not_select_an_account_role(self):
+        self.teacher.set_password("Fictional-portal-password!")
+        self.teacher.save(update_fields=["password"])
+        data = {"username": self.teacher.username, "role_hint": "parent"}
+        invalid = self.client.post("/sign-in/", {**data, "password": "incorrect"})
+        self.assertContains(invalid, "The sign-in details were not accepted.")
+        self.assertEqual(invalid.context["role_hint"], "parent")
+        self.assertEqual(self.client.post("/sign-in/", data).context["form"].errors["password"],
+                         ["This field is required."])
+        valid = self.client.post("/sign-in/", {**data, "password": "Fictional-portal-password!"})
+        self.assertRedirects(valid, "/portal/")
+        self.assertEqual(self.client.get("/portal/").wsgi_request.user.role, Role.TEACHER)
+
     def test_registrar_cannot_enroll_a_teacher(self):
         self.client.force_login(self.registrar)
         response = self.client.post("/admin/portal/enrollment/add/", {

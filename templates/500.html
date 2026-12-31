@@ -1,0 +1,9 @@
+{% extends "public/base.html" %}
+{% block title %}School portal temporarily unavailable · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <h1>School portal temporarily unavailable</h1>
+  <p>Try again shortly. If a save was interrupted, reopen the record to confirm its current status.</p>
+  <p><a class="link" href="{% url 'dashboard' %}">Return to the school portal</a></p>
+</div>
+{% endblock %}

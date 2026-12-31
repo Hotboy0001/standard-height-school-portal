@@ -1,1 +1,55 @@
-{% extends "public/base.html" %}{% block title %}Sign in · Standard Height{% endblock %}{% block content %}<div class="authbox"><p class="kicker"><span></span> School portal</p><h1>Welcome <em>back.</em></h1><form method="post" class="form-stack">{% csrf_token %}{{ form.as_div }}<button class="btn dark">Sign in →</button></form><p class="form-foot"><a class="link" href="/activate/">Activate an account or use a reset code</a></p></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · Standard Height{% endblock %}
+{% block body_class %}signin-page{% endblock %}
+{% block nav %}
+<nav class="shell-nav" aria-label="School links">
+  <a href="{% url 'home' %}">School website</a>
+  <a href="{% url 'contact' %}">Contact</a>
+</nav>
+{% endblock %}
+{% block scripts %}<script src="{% static 'signin.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="wrap signin-wrap">
+  <div class="signin-frame">
+    <aside class="signin-editorial" aria-label="Campus architecture">
+      <div>
+        <p class="signin-school">Standard Height International Schools</p>
+        <p class="signin-heading">School<br> portal</p>
+      </div>
+      <p class="signin-photo-credit"><a href="https://commons.wikimedia.org/wiki/File:Hezekiah_Oluwasanmi_Library_at_OAU.jpg">Hezekiah Oluwasanmi Library, OAU</a></p>
+    </aside>
+    <section class="signin-card glass-surface" aria-labelledby="signin-title">
+      <h1 id="signin-title">Sign in</h1>
+      <form method="post" action="{% url 'signin' %}" class="signin-form" data-signin>
+        {% csrf_token %}
+        {% if rate_limited %}
+          <p class="auth-alert" role="alert" tabindex="-1">Too many sign-in attempts. Wait ten minutes and try again.</p>
+        {% elif form.non_field_errors %}
+          <div class="auth-alert" role="alert" tabindex="-1">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% include "auth/role_switcher.html" %}
+
+        <div class="auth-field">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+          {{ form.username.errors }}
+          <p class="auth-help" id="{{ form.username.auto_id }}_helptext" data-identifier-help>{{ form.username.help_text }}</p>
+        </div>
+        <div class="auth-field">
+          {{ form.password.label_tag }}
+          <div class="password-field">
+            {{ form.password }}
+            <button class="password-toggle" type="button" aria-controls="{{ form.password.id_for_label }}" data-password-toggle hidden>Show<span class="sr-only"> password</span></button>
+          </div>
+          {{ form.password.errors }}
+        </div>
+        <button class="btn dark signin-submit" type="submit" data-signin-submit>Sign in</button>
+      </form>
+      <p class="sr-only" role="status" data-signin-status></p>
+      <a class="link signin-recovery" href="{% url 'redeem' %}">Activate account or reset password</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

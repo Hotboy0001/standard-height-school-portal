@@ -1,0 +1,13 @@
+<fieldset class="role-switch" data-role-switch hidden>
+  <legend>Account type</legend>
+  <div class="role-options">
+    {% for key, hint in role_hints.items %}
+      <label>
+        <input type="radio" name="role_hint" value="{{ key }}" class="sr-only"
+               data-placeholder="{{ hint.placeholder }}" data-help="{{ hint.help }}"
+               {% if key == role_hint %}checked{% endif %}>
+        <span>{{ hint.label }}</span>
+      </label>
+    {% endfor %}
+  </div>
+</fieldset>

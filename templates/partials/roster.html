@@ -1,1 +1,13 @@
-<section id="roster-results" aria-live="polite"><table><caption>Matching students ({{ rows|length }})</caption><thead><tr><th scope="col">Student</th><th scope="col">Registration number</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.student }}</td><td>{{ row.student.username }}</td></tr>{% empty %}<tr><td colspan="2">No matching students.</td></tr>{% endfor %}</tbody></table></section>
+<section id="roster-results" aria-label="Roster results">
+  <p class="task-context" role="status">Matching students ({{ rows|length }})</p>
+  {% if rows %}
+    <div class="table-frame"><div class="table-scroll" data-scroll tabindex="0" role="region" aria-label="Students on this roster">
+      <table class="data-table"><thead><tr><th scope="col" class="pinned">Student</th><th scope="col">Registration number</th></tr></thead>
+      <tbody>{% for row in rows %}<tr><th scope="row" class="pinned">{{ row.student }}</th><td>{{ row.student.username }}</td></tr>{% endfor %}</tbody></table>
+    </div></div>
+  {% elif q %}
+    <p class="empty-state">No matching students. Try a surname or clear the filter.</p>
+  {% else %}
+    <p class="empty-state">No students are enrolled in this class. Ask the registrar to check the roster.</p>
+  {% endif %}
+</section>
