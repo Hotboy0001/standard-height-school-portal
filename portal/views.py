@@ -26,7 +26,7 @@ def signin(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
     form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
-    form.fields["username"].label = "Registration number or staff username"
+    form.fields["username"].label = "Registration number or school username"
     if request.method == "POST":
         if not allow_attempt(request, "login", request.POST.get("username", "")):
             return HttpResponse("Too many attempts. Please try again in ten minutes.", status=429)
@@ -74,6 +74,8 @@ def redeem(request):
 @login_required
 def dashboard(request):
     user = request.user
+    if user.role == Role.GUARDIAN:
+        return redirect("parent-dashboard")
     context = {"student": user.role == Role.STUDENT, "teacher": user.role == Role.TEACHER and not user.is_superuser,
                "manager": user.is_superuser or user.role in [Role.REGISTRAR, Role.ADMIN],
                "registrar": user.is_superuser or user.role == Role.REGISTRAR}
@@ -82,7 +84,8 @@ def dashboard(request):
         context["enrollment"] = enrollment
         from .models import ReportHold, ReportRelease
         from django.db.models import Exists, OuterRef, Subquery
-        latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id")).order_by("-version")
+        latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id"),
+            reportsnapshot__student=user).order_by("-version")
         holds = ReportHold.objects.filter(student=user, term_id=OuterRef("term_id"), released__isnull=True)
         context["reports"] = ReportRelease.objects.filter(reportsnapshot__student=user).filter(
             pk=Subquery(latest.values("pk")[:1])).annotate(held=Exists(holds)).order_by("-published")
@@ -134,7 +137,7 @@ def recovery(request):
 def roles(request):
     if not request.user.is_superuser:
         raise PermissionDenied
-    accounts = Account.objects.filter(is_active=True, is_superuser=False).exclude(role=Role.STUDENT)
+    accounts = Account.objects.filter(is_active=True, is_superuser=False).exclude(role__in=[Role.STUDENT, Role.GUARDIAN])
     if request.method == "POST":
         with transaction.atomic():
             target = get_object_or_404(accounts, pk=posted_account_id(request))
@@ -152,7 +155,7 @@ def roles(request):
         messages.success(request, "Staff access saved.")
         return redirect("roles")
     return render(request, "portal/roles.html", {"accounts": accounts.order_by("username"),
-                  "role_choices": [(key, label) for key, label in Role.choices if key != Role.STUDENT]})
+                  "role_choices": [(key, label) for key, label in Role.choices if key not in [Role.STUDENT, Role.GUARDIAN]]})
 
 
 def posted_account_id(request):

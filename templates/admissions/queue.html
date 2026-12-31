@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">School operations</p><h1>Admissions applications</h1>
+<div class="actions">{% if registrar %}<a class="btn dark" href="{% url 'admission-assisted' %}">Assisted application</a>
+<a class="btn outline" href="{% url 'admission-reset' %}">Reset access code</a>{% endif %}
+{% if registrar or super_admin %}<a class="btn outline" href="{% url 'admission-settings' %}">Admissions settings</a>{% endif %}</div>
+<div class="table-scroll"><table><thead><tr><th>Reference</th><th>Class and term</th><th>Status</th></tr></thead><tbody>
+{% for app in applications %}<tr><td><a class="link" href="{% url 'admission-detail' app.pk %}">{{ app.reference }}</a></td>
+<td>{{ app.intake }}</td><td>{{ app.get_status_display }}</td></tr>{% empty %}<tr><td colspan="3">No applications yet.</td></tr>{% endfor %}
+</tbody></table></div>{% if applications.has_other_pages %}<p>Page {{ applications.number }} of {{ applications.paginator.num_pages }}
+{% if applications.has_previous %}<a class="link" href="?page={{ applications.previous_page_number }}">Previous</a>{% endif %}
+{% if applications.has_next %}<a class="link" href="?page={{ applications.next_page_number }}">Next</a>{% endif %}</p>{% endif %}</div>{% endblock %}

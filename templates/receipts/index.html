@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Payment receipts</h1>
+<form method="get" class="prose-panel"><label for="q">Student name or registration number</label><input id="q" name="q" value="{{ q }}"><button class="btn dark">Search</button></form>
+<div class="table-scroll"><table><thead><tr><th>Student</th><th>Term</th><th>Payment recorded</th><th>Amount in kobo</th><th>Receipt</th></tr></thead><tbody>
+{% for payment in page %}<tr><td>{{ payment.student }}</td><td>{{ payment.term }}</td><td>{{ payment.created|date:"Y-m-d" }}</td><td>{{ payment.amount }}</td><td>
+{% if payment.active_receipt %}<a class="link" href="{% url 'fee-receipt' payment.active_receipt.pk %}">View receipt</a>
+{% else %}<a class="link" href="{% url 'fee-receipt-historical' payment.pk %}">Verify and issue</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">No payments found.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="actions">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav></div>{% endblock %}

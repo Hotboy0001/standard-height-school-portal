@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Cancel {{ entry.title }}?</h1>
+<p>The cancellation will be recorded and affected users will receive a notification.</p>
+{% if error %}<p class="notice">{{ error }}</p>{% endif %}
+{% if affected %}{% include "calendar/affected.html" %}{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="expected" value="{{ entry.revision }}">
+<input type="hidden" name="preview" value="{{ preview_token }}">
+{% if affected %}<p><label><input type="checkbox" name="confirm" required> Confirm the attendance change</label></p>{% endif %}
+<button class="btn dark">Confirm cancellation</button><a class="btn outline" href="{% url 'portal-calendar' %}">Back</a></form></div>{% endblock %}

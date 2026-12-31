@@ -22,8 +22,10 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
+    "django.middleware.common.CommonMiddleware", "portal.homework_middleware.HomeworkUploadLimitMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
+    "portal.guardian_views.FirstPasswordMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 ROOT_URLCONF = "school.urls"
@@ -51,3 +53,23 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = DATA_DIR / "staticfiles"
 MEDIA_ROOT = DATA_DIR / "private"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# External announcement delivery is opt-in and requires verified zero-cost setup.
+ANNOUNCEMENT_SITE_URL = os.environ.get("ANNOUNCEMENT_SITE_URL", "")
+ANNOUNCEMENT_EMAIL_ENABLED = os.environ.get("ANNOUNCEMENT_EMAIL_ENABLED") == "1"
+ANNOUNCEMENT_EMAIL_ZERO_COST_VERIFIED = os.environ.get("ANNOUNCEMENT_EMAIL_ZERO_COST_VERIFIED") == "1"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
+ANNOUNCEMENT_WHATSAPP_ENABLED = os.environ.get("ANNOUNCEMENT_WHATSAPP_ENABLED") == "1"
+ANNOUNCEMENT_WHATSAPP_VERIFIED_UNTIL = os.environ.get("ANNOUNCEMENT_WHATSAPP_VERIFIED_UNTIL", "")
+ANNOUNCEMENT_WHATSAPP_FREE_PREFIX = os.environ.get("ANNOUNCEMENT_WHATSAPP_FREE_PREFIX", "")
+ANNOUNCEMENT_WHATSAPP_TOKEN = os.environ.get("ANNOUNCEMENT_WHATSAPP_TOKEN", "")
+ANNOUNCEMENT_WHATSAPP_PHONE_ID = os.environ.get("ANNOUNCEMENT_WHATSAPP_PHONE_ID", "")
+ANNOUNCEMENT_WHATSAPP_API_VERSION = os.environ.get("ANNOUNCEMENT_WHATSAPP_API_VERSION", "")
+ANNOUNCEMENT_WHATSAPP_TEMPLATE = os.environ.get("ANNOUNCEMENT_WHATSAPP_TEMPLATE", "")
+ANNOUNCEMENT_WHATSAPP_VERIFIED_TEMPLATE = os.environ.get("ANNOUNCEMENT_WHATSAPP_VERIFIED_TEMPLATE", "")
+ANNOUNCEMENT_WHATSAPP_LANGUAGE = os.environ.get("ANNOUNCEMENT_WHATSAPP_LANGUAGE", "en")

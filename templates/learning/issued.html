@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Temporary credentials</h1>
+<div class="prose-panel"><p>Username: <strong>{{ account.username }}</strong></p><p>Temporary password: <strong>{{ password }}</strong></p>
+<p>Give these to the verified parent in person. The password must be changed at first sign in.</p></div>
+<a class="btn dark" href="{% url 'guardian-links' account.pk %}">Manage links</a></div>{% endblock %}

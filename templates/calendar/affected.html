@@ -1,0 +1,4 @@
+<section class="notice"><h2>Affected attendance</h2>
+<p>Original attendance records will be preserved. School-day totals will reflect the confirmed holiday change.</p>
+{% for item in affected %}{% if forloop.counter <= 50 %}<p>{{ item.date|date:"j M Y" }} · {{ item.enrollment.student }} · {{ item.get_status_display }}</p>{% endif %}{% endfor %}
+{% if affected|length > 50 %}<p>Showing the first 50 of {{ affected|length }} records.</p>{% endif %}</section>

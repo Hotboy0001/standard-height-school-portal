@@ -1,0 +1,13 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ term }}</p>
+<h1>{{ section }} · {% if offering %}{{ offering.subject }}{% else %}Class Teacher{% endif %}</h1>
+{% if weeks %}<form method="get" class="actions"><label>School week <select name="week">
+{% for start,end in weeks %}<option value="{{ start|date:'Y-m-d' }}" {% if start == selected %}selected{% endif %}>{{ start }} to {{ end }}</option>{% endfor %}
+</select></label><button class="btn outline">View week</button></form>
+{% else %}<p class="notice">Set the term start and end dates in School setup to enable weekly remarks.</p>{% endif %}
+<div class="table-scroll"><table><thead><tr><th>Student</th><th>Weekly remark</th><th>Final term remark</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.enrollment.student }}</td><td>{% if selected %}
+<a class="link" href="{% url 'remark-edit' kind scope_pk row.enrollment.pk 'weekly' %}?week={{ selected|date:'Y-m-d' }}">{% if row.published %}Published · edit{% elif row.weekly %}Draft · edit{% else %}Missing · write{% endif %}</a>
+{% else %}Unavailable{% endif %}</td><td>{% if offering %}<a class="link" href="{% url 'remark-edit' kind scope_pk row.enrollment.pk 'final' %}">{% if row.final %}Saved · edit{% else %}Missing · write{% endif %}</a>
+{% else %}<a class="link" href="{% url 'teacher-sign-report' row.enrollment.pk %}">Class Teacher sign-off</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">No enrolled students.</td></tr>{% endfor %}</tbody></table></div>
+<p><a class="link" href="{% url 'remark-index' %}">All assignments</a></p></div>{% endblock %}

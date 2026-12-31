@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
+<p class="kicker">{{ item.offering.subject }} · {{ enrollment.student }}</p><h1>{{ item.title }}</h1>
+<p>{{ item.instructions|linebreaksbr }}</p><p>Due {{ item.due }} · {{ item.possible }} marks · {{ status }}</p>
+{% if grade %}<section class="prose-panel"><h2>Published grade</h2><p>{{ grade.score }} / {{ item.possible }}</p>
+<p>{{ grade.feedback|linebreaksbr }}</p></section>{% endif %}
+{% if can_submit %}<section class="prose-panel"><h2>Submit work</h2>
+<p>Enter text or attach up to five JPG, PNG, PDF or DOCX files totaling 5 MB.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<p><label for="files">Attachments</label> <input id="files" type="file" name="files" multiple accept=".jpg,.jpeg,.png,.pdf,.docx"></p>
+<button class="btn dark">Submit</button></form></section>{% endif %}
+{% if user.role == "student" %}<h2>My attempts</h2>{% for attempt in attempts %}<section class="prose-panel">
+<p>Attempt {{ attempt.number }} · {{ attempt.submitted }} {% if attempt.late %}· Late{% endif %}</p>
+<p>{{ attempt.text|linebreaksbr }}</p>{% for file in attempt.files.all %}<p><a class="link" href="{% url 'homework-file' file.pk %}">{{ file.name }}</a></p>{% endfor %}
+</section>{% endfor %}{% endif %}
+<a class="link" href="{% url 'homework-index' %}">All homework</a></div>{% endblock %}

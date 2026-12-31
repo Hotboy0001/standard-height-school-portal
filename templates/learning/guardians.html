@@ -1,0 +1,3 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Registrar</p><h1>Guardian accounts</h1>
+<form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}<button class="btn dark">Create verified account</button></form>
+<h2>Existing accounts</h2>{% for account in guardians %}<p><a class="link" href="{% url 'guardian-links' account.pk %}">{{ account.get_full_name }} · {{ account.username }}</a></p>{% empty %}<p>No guardian accounts yet.</p>{% endfor %}</div>{% endblock %}

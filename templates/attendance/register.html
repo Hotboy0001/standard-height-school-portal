@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}{% load static %}
+{% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>{% endblock %}
+{% block content %}<div class="wrap article"><p class="kicker">{{ assignment.term }}</p><h1>{{ assignment.section }} <em>register.</em></h1>
+<form method="get" class="search"><label for="date">School date</label><input id="date" type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button class="btn outline">Open date</button></form>
+<p>Late arrivals begin at 8:00 a.m. Nigerian time. Unmarked students remain unmarked.</p>
+<details><summary>Dates in {{ day|date:"F Y" }}</summary><div class="actions">
+{% for item in dates %}<a class="btn outline" href="?date={{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d" }}{% if item.holiday %} · Holiday{% endif %}</a>{% endfor %}
+</div></details>
+<p><a class="link" href="{% url 'student-history' assignment.pk %}">Class history</a></p>
+{% if holiday %}<p class="notice">Holiday · {{ holiday }}. Attendance is excluded from school-day totals.</p>
+{% else %}
+{% for row in rows %}{% include "attendance/row.html" with enrollment=row.enrollment entry=row.entry form=row.form %}{% empty %}<p>No enrolled students.</p>{% endfor %}
+{% endif %}
+</div>{% endblock %}

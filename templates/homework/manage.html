@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ item.offering }}</p>
+<h1>{{ item.title }}</h1><p>{{ item.instructions|linebreaksbr }}</p>
+<p>Due {{ item.due }} · {{ item.possible }} marks</p>
+<div class="actions"><a class="btn outline" href="{% url 'homework-edit' item.pk %}">Edit homework</a>
+<a class="btn outline" href="{% url 'homework-notes' item.offering_id %}">Note calculations</a></div>
+<h2>Class submissions</h2>{% for row in rows %}<p><a class="link" href="{% url 'homework-grade' item.pk row.enrollment.pk %}">{{ row.enrollment.student }} · {{ row.status }}</a></p>
+{% empty %}<p>No enrolled students.</p>{% endfor %}</div>{% endblock %}

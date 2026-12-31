@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">School records</p><h1>Biodata dashboard</h1>
+{% if summary %}<div class="cards"><section class="card"><h2>Students</h2><p>{{ summary.students }}</p><p>{{ summary.student_incomplete }} incomplete</p></section>
+<section class="card"><h2>Staff</h2><p>{{ summary.staff }}</p><p>{{ summary.staff_incomplete }} incomplete</p></section></div>
+<div class="cards">{% for chart in summary.charts %}<section class="card"><h2>{{ chart.label }}</h2>
+{% for label, count, width in chart.bars %}<p>{{ label }} · {{ count }}</p><div aria-hidden="true" style="height:8px;background:#e2e8f0;border-radius:8px;overflow:hidden"><div style="height:100%;width:{{ width }}%;background:#ac761b"></div></div>
+{% empty %}<p>No records.</p>{% endfor %}</section>{% endfor %}</div>
+<div class="actions"><a class="btn outline" href="{% url 'biodata-summary-export' 'pdf' %}">Summary PDF</a><a class="btn outline" href="{% url 'biodata-summary-export' 'xlsx' %}">Summary Excel</a></div>{% endif %}
+<div class="actions">{% for kind in kinds %}<a class="btn dark" href="{% url 'biodata-directory' kind %}">{{ kind|title }} directory</a>
+<a class="btn outline" href="{% url 'biodata-directory' kind %}?incomplete=1">Incomplete {{ kind }} profiles</a>{% endfor %}
+{% if own %}<a class="btn outline" href="{% url 'biodata-detail' own.0 own.1 %}">My biodata</a>{% endif %}</div>
+{% for child in children %}<p><a class="link" href="{% url 'biodata-detail' 'student' child.pk %}">{{ child }} · Biodata</a></p>{% endfor %}
+{% if pending %}<section class="prose-panel"><h2>Pending approvals</h2>{% for item in pending %}<p><a class="link" href="{% url 'biodata-review' item.pk %}">{{ item.target }} · {{ item.kind }} correction</a></p>{% endfor %}</section>{% endif %}
+{% if history %}<section class="prose-panel"><h2>Recent decisions</h2>{% for item in history %}<p><a class="link" href="{% url 'biodata-review' item.pk %}">{{ item.target }} · {{ item.get_status_display }}</a> · {{ item.reviewed|date:'Y-m-d' }}</p>{% endfor %}</section>{% endif %}
+{% if submitted %}<section class="prose-panel"><h2>My correction requests</h2>{% for item in submitted %}<p>{{ item.target }} · {{ item.get_status_display }}{% if item.review_note %} · {{ item.review_note }}{% endif %}</p>{% endfor %}</section>{% endif %}
+</div>{% endblock %}

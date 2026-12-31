@@ -1,7 +1,10 @@
 {% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Finance workspace</p><h1>Fee <em>records.</em></h1>
+<p><a class="btn outline" href="{% url 'fee-receipts' %}">Manage receipts and past payments</a></p>
 <div class="cards"><section class="card"><h3>Charges</h3><p>{{ charged }}</p></section><section class="card"><h3>Payments</h3><p>{{ paid }}</p></section><section class="card"><h3>Net balance</h3><p>{{ outstanding }}</p></section></div>
 <form method="post" class="form-stack prose-panel">{% csrf_token %}{{ form.as_div }}<p>Amounts are in naira. Enter a signed amount for adjustments.</p><button class="btn dark">Save record</button></form>
 <h2>Active report holds</h2>{% for hold in holds %}<div class="notice"><p>{{ hold.student }} · {{ hold.term }} · {{ hold.reason }}</p>
 <form method="post" action="{% url 'unlock' hold.pk %}">{% csrf_token %}<button class="btn outline">Verify account and release hold</button></form></div>{% empty %}<p>No active holds.</p>{% endfor %}
 <h2>Recent ledger entries</h2><div class="table-scroll"><table><thead><tr><th>Student</th><th>Term</th><th>Type</th><th>Amount in kobo</th><th>Description</th></tr></thead>
-<tbody>{% for entry in entries %}<tr><td>{{ entry.student }}</td><td>{{ entry.term }}</td><td>{{ entry.get_kind_display }}</td><td>{{ entry.amount }}</td><td>{{ entry.description }}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+<tbody>{% for entry in entries %}<tr><td>{{ entry.student }}</td><td>{{ entry.term }}</td><td>{{ entry.get_kind_display }}</td><td>{{ entry.amount }}</td><td>{{ entry.description }}
+{% if entry.kind == "payment" %}{% if entry.active_receipt %}<a class="link" href="{% url 'fee-receipt' entry.active_receipt.pk %}">Receipt</a>
+{% else %}<a class="link" href="{% url 'fee-receipt-historical' entry.pk %}">Verify and issue receipt</a>{% endif %}{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "public/base.html" %}{% block content %}<div class="wrap article"><h1>{% if reset %}New access code{% else %}Application received{% endif %}</h1>
+<div class="prose-panel"><p>Application reference</p><strong>{{ application.reference }}</strong>
+<p>Private access code</p><strong>{{ code }}</strong></div>
+<p>Save these details securely. The access code is shown only once. The registrar can reset it after verifying your identity.</p>
+{% if reset or assisted %}<a class="btn dark" href="{% url 'admission-queue' %}">Return to admissions</a>
+{% else %}<a class="btn dark" href="{% url 'admission-status' %}">View application</a>{% endif %}</div>{% endblock %}

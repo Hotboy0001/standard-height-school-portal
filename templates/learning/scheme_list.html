@@ -1,0 +1,5 @@
+<h2>Published schemes of work</h2>{% for item in schemes %}<section class="prose-panel">
+<p class="kicker">{{ item.offering.subject }} · {{ item.offering.term }} · Week {{ item.week }}</p>
+<h3>{{ item.published_content.topic }}</h3><p><strong>Objectives</strong> {{ item.published_content.objectives|linebreaksbr }}</p>
+<p><strong>Activities</strong> {{ item.published_content.activities|linebreaksbr }}</p>
+<p><strong>Assessment</strong> {{ item.published_content.assessment|default:"—"|linebreaksbr }}</p></section>{% empty %}<p>No published weekly schemes.</p>{% endfor %}

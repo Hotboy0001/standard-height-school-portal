@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ offering }}</p>
+<h1>Homework Note calculations</h1>{% if error %}<p class="notice">{{ error }}</p>{% endif %}
+{% for row in rows %}<section class="prose-panel"><h2>{{ row.enrollment.student }}</h2>
+{% if row.state %}{% for item in row.state.rows %}<p>{{ item.title }} · {{ item.score|default:"Pending" }} / {{ item.possible }}</p>{% endfor %}
+{% if row.state.complete %}<p>Proposed Note · {{ row.state.score }} / 10</p>
+{% if row.state.confirmed %}<p>Confirmed</p>{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="enrollment" value="{{ row.enrollment.pk }}">
+<input type="hidden" name="fingerprint" value="{{ row.state.fingerprint }}">
+<p><label>Correction reason if needed <input name="reason" maxlength="300"></label></p>
+<button class="btn dark">Confirm Note to draft marks</button></form>{% endif %}
+{% else %}<p>Pending work blocks confirmation.</p>{% endif %}
+{% else %}<p>No homework for this subject.</p>{% endif %}</section>{% endfor %}</div>{% endblock %}

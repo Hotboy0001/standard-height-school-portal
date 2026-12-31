@@ -15,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .models import AuditEvent, Enrollment, Offering, ReportHold, ReportRelease, ReportSnapshot, Role, Score, ScoreChange
-from .reports import calculate, class_data, fingerprint, publish
+from .reports import calculate, class_data, fingerprint
 
 
 class MarkForm(forms.Form):
@@ -32,8 +32,12 @@ def assigned(request, pk):
     return get_object_or_404(Offering, pk=pk, teachers=request.user, term__current=True)
 
 
-def save_mark(actor, enrollment, offering, values):
+def save_mark(actor, enrollment, offering, values, from_homework=False):
     old = Score.objects.filter(enrollment=enrollment, offering=offering).first()
+    from .models import Homework
+    if (not from_homework and Homework.objects.filter(offering=offering).exists()
+            and values.get("note") != (old.note if old else None)):
+        raise ValidationError("Confirm the homework Note score in Homework before changing this component.")
     before = {key: str(getattr(old, key)) if old and getattr(old, key) is not None else None
               for key in ("test", "note", "exam")}
     score, _ = Score.objects.update_or_create(enrollment=enrollment, offering=offering, defaults={
@@ -69,13 +73,16 @@ def edit_mark(request, pk, student_pk):
         if ReportRelease.objects.filter(section=offering.section, term=offering.term).exists():
             form.fields["reason"].required = True
         if form.is_valid():
-            with transaction.atomic():
-                if form.cleaned_data["revision"] != fingerprint(class_data(offering.section, offering.term)):
-                    form.add_error(None, "The class changed. Reload the form before saving.")
-                    return render(request, "reports/form.html", {"title": "Edit mark", "form": form, "back": "marks", "pk": pk}, status=409)
-                save_mark(request.user, enrollment, offering, form.cleaned_data)
-            messages.success(request, "Mark saved to the draft.")
-            return redirect("marks", pk=pk)
+            try:
+                with transaction.atomic():
+                    if form.cleaned_data["revision"] != fingerprint(class_data(offering.section, offering.term)):
+                        form.add_error(None, "The class changed. Reload the form before saving.")
+                        return render(request, "reports/form.html", {"title": "Edit mark", "form": form, "back": "marks", "pk": pk}, status=409)
+                    save_mark(request.user, enrollment, offering, form.cleaned_data)
+                messages.success(request, "Mark saved to the draft.")
+                return redirect("marks", pk=pk)
+            except ValidationError as exc:
+                form.add_error(None, exc)
     return render(request, "reports/form.html", {"title": f"Edit {enrollment.student} · {offering.subject}",
                                                   "form": form, "back": "marks", "pk": pk})
 
@@ -91,25 +98,16 @@ def review_scope(request, section_pk, term_pk):
 @login_required
 def review(request, section_pk, term_pk):
     section, term = review_scope(request, section_pk, term_pk)
-    data = class_data(section, term)
-    results = calculate(data)
-    return render(request, "reports/review.html", {"section": section, "term": term,
-        "rows": [(s.student, results[s.pk]) for s in data[0]], "fingerprint": fingerprint(data),
-        "changes": ScoreChange.objects.filter(score__offering__section=section, score__offering__term=term)
-        .select_related("actor", "score__enrollment__student").order_by("-created")[:50]})
+    from .presentation_views import review_context
+    return render(request, "reports/review.html", review_context(request.user, section, term))
 
 
 @never_cache
 @login_required
 @require_POST
 def approve(request, section_pk, term_pk):
-    section, term = review_scope(request, section_pk, term_pk)
-    try:
-        publish(request.user, section, term, request.POST.get("fingerprint", ""))
-    except ValidationError as error:
-        return HttpResponse(error.message, status=409)
-    messages.success(request, "Reports approved and published.")
-    return redirect("review", section_pk=section_pk, term_pk=term_pk)
+    from .presentation_views import publish as publish_signed
+    return publish_signed(request, section_pk, term_pk)
 
 
 @never_cache
@@ -120,11 +118,10 @@ def report(request, pk):
     release = get_object_or_404(ReportRelease, pk=pk)
     if ReportHold.objects.filter(student=request.user, term=release.term, released__isnull=True).exists():
         raise PermissionDenied("Report access is on hold. Please check your fee account.")
-    latest = ReportRelease.objects.filter(section=release.section, term=release.term).order_by("-version").first()
-    if latest.pk != release.pk:
-        raise PermissionDenied
-    snapshot = get_object_or_404(ReportSnapshot, release=release, student=request.user)
-    return render(request, "reports/report.html", {"release": release, "result": snapshot.result})
+    from .report_access import authorized_snapshot
+    snapshot = authorized_snapshot(request.user, release, request.user.pk)
+    return render(request, "reports/report.html", {"release": release, "result": snapshot.result,
+                                                  "report_student": request.user})
 
 
 @never_cache

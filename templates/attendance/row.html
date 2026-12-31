@@ -1,0 +1,9 @@
+<section class="prose-panel" id="attendance-{{ enrollment.pk }}">
+<h3>{{ enrollment.student }}</h3>
+{% if entry %}<p>Saved status: <strong>{{ entry.get_status_display }}</strong> · {{ entry.date }}</p>
+<a class="link" href="{% url 'attendance-changes' entry.pk %}">Change history</a>{% else %}<p>Unmarked</p>{% endif %}
+{% if saved %}<p role="status" class="notice">Attendance saved.</p>{% endif %}
+<form method="post" action="{% url 'student-mark' assignment.pk enrollment.pk %}" class="form-stack"
+ hx-post="{% url 'student-mark' assignment.pk enrollment.pk %}" hx-target="#attendance-{{ enrollment.pk }}" hx-swap="outerHTML">
+{% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">{{ form.as_div }}
+<button class="btn dark">Save attendance</button></form></section>

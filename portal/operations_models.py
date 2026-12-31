@@ -10,6 +10,12 @@ class FeeEntry(models.Model):
         PAYMENT = "payment", "Payment"
         ADJUSTMENT = "adjustment", "Adjustment"
 
+    class Method(models.TextChoices):
+        CASH = "cash", "Cash"
+        TRANSFER = "transfer", "Bank transfer"
+        POS = "pos", "Card / POS"
+        OTHER = "other", "Other"
+
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     term = models.ForeignKey("Term", on_delete=models.PROTECT)
     kind = models.CharField(max_length=12, choices=Kind.choices)
@@ -17,6 +23,16 @@ class FeeEntry(models.Model):
     description = models.CharField(max_length=200)
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     created = models.DateTimeField(auto_now_add=True)
+    paid_on = models.DateField(null=True, blank=True)
+    payment_method = models.CharField(max_length=12, choices=Method.choices, blank=True)
+    payment_reference = models.CharField(max_length=100, blank=True)
+    submission_key = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+
+    @property
+    def active_receipt(self):
+        if self.kind == self.Kind.PAYMENT:
+            return self.receipts.filter(voided__isnull=True).first()
+        return None
 
 
 class FeeExtension(models.Model):

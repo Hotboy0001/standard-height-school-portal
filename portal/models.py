@@ -7,6 +7,7 @@ from django.db.models import Q
 
 class Role(models.TextChoices):
     STUDENT = "student", "Student"
+    GUARDIAN = "guardian", "Parent or guardian"
     TEACHER = "teacher", "Teacher"
     REGISTRAR = "registrar", "Registrar"
     ADMIN = "admin", "School administrator"
@@ -29,6 +30,7 @@ class Section(models.Model):
 
 class Account(AbstractUser):
     role = models.CharField(max_length=12, choices=Role.choices, default=Role.TEACHER)
+    must_change_password = models.BooleanField(default=False)
     # Login also accepts generated admission numbers with slashes.
     username = models.CharField(max_length=150, unique=True, verbose_name="Login identifier")
 
@@ -40,6 +42,14 @@ class Term(models.Model):
     name = models.CharField(max_length=80, unique=True)
     current = models.BooleanField(default=False)
     fee_deadline = models.DateField(null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        super().clean()
+        if self.start_date and self.end_date and self.end_date < self.start_date:
+            raise ValidationError({"end_date": "The term must end on or after its start date."})
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["current"], condition=Q(current=True), name="one_current_term")]
@@ -72,6 +82,7 @@ class Offering(models.Model):
     term = models.ForeignKey(Term, on_delete=models.PROTECT)
     subject = models.ForeignKey(Subject, on_delete=models.PROTECT)
     teachers = models.ManyToManyField(Account, limit_choices_to={"role": Role.TEACHER}, blank=True)
+    weekly_periods = models.PositiveSmallIntegerField(default=1, help_text="Required lessons per week")
 
     class Meta:
         unique_together = ("term", "section", "subject")
@@ -148,3 +159,17 @@ class ReportSnapshot(models.Model):
 
 
 from .operations_models import CheckIn, FeeEntry, FeeExtension, ReportHold, ScheduleSlot, Syllabus, WeeklyProgress
+from .attendance_models import AttendanceEntry, AttendanceChange, ClassTeacher, SchoolHoliday
+from .learning_models import GuardianLink, SchemeWeek, TimetableDraft, TimetablePeriod, TeacherAvailability, TimetablePublication
+from .announcement_models import Announcement, AnnouncementRevision, AnnouncementRead, AnnouncementContact, AnnouncementDelivery
+from .presentation_models import ReportSignature, ReportSignoff, ReportBranding
+from .admission_models import (AdmissionIntake, AdmissionsAccess, AdmissionPolicy, AdmissionApplication,
+                               AdmissionRevision, AdmissionEvent, AdmissionPurgeLog)
+from .remark_models import WeeklyRemark, WeeklyRemarkVersion, SubjectRemark, SubjectRemarkVersion
+from .conduct_models import TermConduct, ConductRevision, ConductReissue
+from .calendar_models import CalendarEntry, CalendarRevision, CalendarNotice, CalendarDelivery, CalendarPreference
+from .homework_models import (Homework, HomeworkRevision, HomeworkWork, HomeworkAttempt, HomeworkFile, HomeworkGrade,
+                              HomeworkNote, HomeworkNotice)
+from .profile_models import StudentProfile, GuardianDetail, EmergencyContact
+from .receipt_models import FeeReceipt, PaymentCorrection
+from .biodata_models import StaffProfile, BiodataRequest

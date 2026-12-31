@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Timetable management</h1>
+<p>Set up periods and teacher availability before generating a draft. Teachers without availability entries are treated as available for all periods.</p>
+<div class="actions"><a class="btn outline" href="/admin/portal/timetableperiod/">Manage periods</a>
+<a class="btn outline" href="/admin/portal/teacheravailability/">Manage availability</a></div>
+<h2>Terms</h2>{% for term in terms %}<p><a class="link" href="{% url 'timetable' term.pk %}">{{ term }}</a></p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>{% if item %}Edit announcement{% else %}New announcement{% endif %}</h1>
+<p>Published notices stay visible until an authorized publisher approves the new revision.</p>
+<form method="post" class="prose-panel">{% csrf_token %}
+{% if target %}<h2>Audience</h2><p>Current term · {{ term|default:"No current term" }}</p>{{ target.as_p }}{% endif %}
+<h2>Notice</h2>{{ form.as_p }}<div class="actions"><button class="btn outline" name="action" value="save">Save draft</button>
+<button class="btn dark" name="action" value="submit">Submit for approval</button></div></form></div>{% endblock %}

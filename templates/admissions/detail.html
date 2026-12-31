@@ -1,0 +1,18 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ application.reference }}</p>
+<h1>{{ revision.details.first_name }} {{ revision.details.last_name }}</h1>
+<p>{{ application.intake }} · {{ application.get_status_display }}</p>
+{% if duplicate %}<p class="notice">Another application has the same name, birth date and intake. Check before deciding.</p>{% endif %}
+<div class="prose-panel">{% if show_photo %}<img src="{% url 'admission-photo' application.pk revision.number %}" alt="Applicant passport photo" style="max-width:140px">{% endif %}
+<p>Birth date · {{ revision.details.birth_date }}</p><p>Gender · {{ revision.details.gender }}</p>
+<p>Previous school · {{ revision.details.previous_school|default:"Not provided" }}</p>
+<p>Guardian · {{ revision.details.guardian_name }}</p><p>Phone · {{ revision.details.guardian_phone }}</p>
+<p>Email · {{ revision.details.guardian_email|default:"Not provided" }}</p></div>
+{% if reviewer and application.status == "submitted" %}<form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}
+<button class="btn dark">Save decision</button></form>{% endif %}
+{% if registrar and application.status == "approved" %}<a class="btn dark" href="{% url 'admission-register' application.pk %}">Verify and register</a>{% endif %}
+{% if registrar and application.status != "submitted" %}<h2>Record family contact</h2>
+<form method="post" action="{% url 'admission-contact' application.pk %}" class="prose-panel">{% csrf_token %}
+{{ contact_form.as_p }}<button class="btn dark">Save contact</button></form>{% endif %}
+<h2>Application history</h2>{% for event in events %}<p>{{ event.created }} · {{ event.action }}{% if event.actor %} · {{ event.actor }}{% endif %}
+{% if event.public_message %}<br>{{ event.public_message }}{% endif %}{% if event.staff_note %}<br>Staff note · {{ event.staff_note }}{% endif %}</p>{% endfor %}
+<a class="link" href="{% url 'admission-queue' %}">Back to applications</a></div>{% endblock %}

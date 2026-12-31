@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Report signatures</h1>
+<p>Signatures are private and appear only on reports signed by their owner.</p>
+{% if registrar %}<a class="btn outline" href="{% url 'report-branding' %}">Update report logo</a>
+{% for owner in owners %}<p><a class="link" href="{% url 'staff-report-signature' owner.pk %}">{{ owner }}</a></p>{% endfor %}
+{% else %}<a class="btn dark" href="{% url 'my-report-signature' %}">Upload my signature</a>{% endif %}</div>{% endblock %}

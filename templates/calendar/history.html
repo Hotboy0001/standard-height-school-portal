@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>{{ entry.title }} · History</h1>
+{% for revision in revisions %}<section class="prose-panel"><h2>Revision {{ revision.number }} · {{ revision.action }}</h2>
+<p>{{ revision.created }} · {{ revision.actor|default:"Imported holiday" }}</p>
+<p>{{ revision.data.start_date }} – {{ revision.data.end_date }} · {{ revision.data.venue }}</p>
+{% if revision.acknowledgement %}<p>Conflict or attendance change acknowledged.</p>{% endif %}</section>{% endfor %}
+<a class="link" href="{% url 'portal-calendar' %}">School calendar</a></div>{% endblock %}

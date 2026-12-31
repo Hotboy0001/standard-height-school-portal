@@ -1,4 +1,12 @@
 <section class="explore"><h2>School operations</h2><div class="actions">
+<a class="btn outline" href="{% url 'portal-calendar' %}">School calendar</a>
+<a class="btn outline" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a>
+{% if user.role == "registrar" or user.role == "admin" or user.role == "teacher" or user.is_superuser %}
+<a class="btn outline" href="{% url 'student-profiles' %}">Student profiles</a>{% endif %}
+{% if user.role == "student" %}<a class="btn outline" href="{% url 'student-profile' user.pk %}">My profile</a>{% endif %}
+{% if user.role == "student" or user.role == "guardian" or user.role == "teacher" %}<a class="btn outline" href="{% url 'homework-index' %}">Homework and assignments</a>{% endif %}
+{% if user.role == "student" or user.role == "teacher" or user.role == "academic" or user.is_superuser %}
+<a class="btn outline" href="{% url 'student-attendance' %}">Student attendance</a>{% endif %}
 {% if user.role == "student" %}<a class="btn outline" href="{% url 'my-fees' %}">My fees</a>{% endif %}
 {% if user.role == "student" or user.role == "teacher" or user.role == "academic" or user.is_superuser %}
 <a class="btn outline" href="{% url 'academics' %}">Timetable and syllabuses</a>{% endif %}
@@ -6,4 +14,16 @@
 {% if user.role == "finance" or user.is_superuser %}<a class="btn outline" href="{% url 'finance' %}">Finance workspace</a>{% endif %}
 {% if user.role == "operations" or user.is_superuser %}<a class="btn outline" href="{% url 'attendance' %}">Teacher arrivals</a>{% endif %}
 {% if user.role == "academic" %}<a class="btn outline" href="{% url 'academics' %}">Academic administration</a>{% endif %}
+{% if user.role == "academic" or user.is_superuser %}<a class="btn outline" href="{% url 'schemes' %}">Schemes of work</a>
+<a class="btn outline" href="{% url 'timetable-index' %}">Manage timetables</a>{% endif %}
+{% if user.role == "registrar" or user.is_superuser %}<a class="btn outline" href="{% url 'guardian-accounts' %}">Guardian accounts</a>{% endif %}
+{% if user.role == "teacher" %}<a class="btn outline" href="{% url 'teacher-reports' %}">Class report sign-offs</a>{% endif %}
+{% if user.role == "teacher" %}<a class="btn outline" href="{% url 'remark-index' %}">Teacher remarks</a>{% endif %}
+{% if user.role == "student" %}<a class="btn outline" href="{% url 'my-remarks' %}">Weekly teacher remarks</a>{% endif %}
+{% if user.role == "teacher" or user.role == "principal" or user.role == "academic" %}
+<a class="btn outline" href="{% url 'staff-reports' %}">Published reports</a>{% endif %}
+{% if user.role == "teacher" or user.role == "principal" or user.role == "registrar" or user.is_superuser %}
+<a class="btn outline" href="{% url 'report-signatures' %}">Report signatures and branding</a>{% endif %}
+{% load admission_tags %}{% admissions_workspace user as show_admissions %}
+{% if show_admissions %}<a class="btn outline" href="{% url 'admission-queue' %}">Admissions applications</a>{% endif %}
 </div></section>

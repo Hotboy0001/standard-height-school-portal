@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ term }}</p><h1>Timetable draft</h1>
+<p>Publishing replaces the current timetable for this term. Every offering must have its required weekly lessons and an assigned teacher.</p>
+{% if error %}<p class="notice">{{ error }}</p>{% endif %}
+{% if not has_periods %}<p class="notice">Create timetable periods first in <a class="link" href="/admin/portal/timetableperiod/">school setup</a>.</p>{% endif %}
+<div class="actions">{% for action in "" %}{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}">
+<button class="btn outline" name="action" value="generate">Generate draft</button></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}">
+<button class="btn dark" name="action" value="publish">Publish timetable</button></form></div>
+<h2>Add lesson</h2><form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}<button class="btn dark" name="action" value="add">Add lesson</button></form>
+<h2>Draft lessons</h2><div class="table-scroll"><table><thead><tr><th>Period</th><th>Lesson</th><th>Room</th><th>Action</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.period }}</td><td>{{ row.offering }}</td><td>{{ row.room }}</td><td>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ draft.revision }}">
+<input type="hidden" name="index" value="{{ row.index }}"><button name="action" value="remove" class="btn outline">Remove</button></form></td></tr>
+{% empty %}<tr><td colspan="4">No lessons in this draft.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Review biodata correction</h1>
+<section class="prose-panel"><p>Target: {{ item.target }} · Requested by {{ item.requester }}</p><p>Reason: {{ item.reason }}</p>
+<dl>{% for key, value in changes %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+{% if item.photo %}<img src="{% url 'biodata-request-photo' item.pk %}" alt="Proposed profile photo" width="140" height="140" style="object-fit:contain">{% endif %}
+<p><a class="link" href="{% url 'biodata-detail' item.kind item.target.pk %}">View current profile</a></p></section>
+{% if item.status == 'pending' %}<form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}<button class="btn dark">Record decision</button></form>
+{% else %}<p>{{ item.get_status_display }} · {{ item.review_note }}</p>{% endif %}</div>{% endblock %}

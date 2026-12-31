@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Parent portal</p><h1>{{ child.get_full_name }}</h1>
+<p>{% for enrollment in enrollments %}{{ enrollment.section }} · {{ enrollment.term }}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
+<div class="actions"><a class="btn outline" href="{% url 'parent-fees' child.pk %}">Fees</a>
+<a class="btn outline" href="{% url 'student-profile' child.pk %}">Student profile</a>
+<a class="btn outline" href="{% url 'parent-attendance' child.pk %}">Attendance</a>
+<a class="btn outline" href="{% url 'parent-learning' child.pk %}">Scheme and timetable</a></div>
+<p><a class="btn outline" href="{% url 'parent-remarks' child.pk %}">Weekly teacher remarks</a></p>
+<h2>Published reports</h2>{% for row in reports %}<p>{% if row.held %}{{ row.release.term }} · On hold · <a class="link" href="{% url 'parent-fees' child.pk %}">View fees</a>{% else %}
+<a class="link" href="{% url 'parent-report' child.pk row.release.pk %}">{{ row.release.term }} · Version {{ row.release.version }}</a>{% endif %}</p>{% empty %}<p>No published reports.</p>{% endfor %}</div>{% endblock %}

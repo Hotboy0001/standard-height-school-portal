@@ -1,0 +1,29 @@
+{% extends base_template %}{% block content %}
+<div class="wrap article calendar">
+<p class="kicker">Standard Height · School dates</p><h1>School calendar</h1>
+{% if not public_view %}<div class="actions"><a class="btn outline" href="{% url 'calendar-notices' %}">Notifications ({{ unread }} unread)</a>
+{% if can_manage %}<a class="btn dark" href="{% url 'calendar-new' %}">Add calendar entry</a>{% endif %}</div>{% endif %}
+<div class="actions"><a class="btn outline" href="?year={{ prev_year }}&month={{ prev_month }}">Previous month</a>
+<h2>{{ month_label }}</h2><a class="btn outline" href="?year={{ next_year }}&month={{ next_month }}">Next month</a></div>
+<div class="calendar-grid"><div class="calendar-week">{% for label in weekdays %}<strong>{{ label }}</strong>{% endfor %}</div>
+{% for week in weeks %}<div class="calendar-week">{% for day in week %}<div class="calendar-day{% if not day.in_month %} outside{% endif %}">
+{% if day.in_month %}<strong>{{ day.date|date:"j" }}</strong>
+{% for entry in day.entries %}<p class="calendar-chip">{{ entry.get_kind_display }} · {{ entry.title }}</p>{% endfor %}{% endif %}</div>{% endfor %}</div>{% endfor %}</div>
+<h2>Monthly agenda</h2>
+{% for entry in entries %}<section class="prose-panel"><p class="kicker">{{ entry.get_kind_display }} · {{ entry.start_date|date:"j M Y" }}{% if entry.end_date != entry.start_date %} – {{ entry.end_date|date:"j M Y" }}{% endif %}</p>
+<h3>{{ entry.title }}</h3>
+{% if entry.start_time %}<p>{{ entry.start_time|time:"H:i" }} – {{ entry.end_time|time:"H:i" }} · Nigerian time</p>{% endif %}
+{% if entry.section %}<p>{{ entry.section }} · {{ entry.term }}</p>{% endif %}
+{% if entry.offering %}<p>{{ entry.offering.subject }}</p>{% endif %}
+{% if entry.venue %}<p>Venue · {{ entry.venue }}</p>{% endif %}
+{% if entry.supervisor and not public_view %}<p>Supervisor · {{ entry.supervisor }}</p>{% endif %}
+{% if entry.description %}<p>{{ entry.description|linebreaksbr }}</p>{% endif %}
+{% if can_manage and not public_view %}<div class="actions"><a class="link" href="{% url 'calendar-edit' entry.pk %}">Edit</a>
+<a class="link" href="{% url 'calendar-cancel' entry.pk %}">Cancel</a><a class="link" href="{% url 'calendar-history' entry.pk %}">History</a></div>{% endif %}</section>
+{% empty %}<p>No calendar entries this month.</p>{% endfor %}
+</div>
+<style>.calendar-grid{margin:1rem 0}.calendar-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.calendar-day,.calendar-week>strong{border:1px solid #dbe2ea;padding:.45rem;overflow-wrap:anywhere}.calendar-day{min-height:5rem}
+.calendar-day.outside{background:#f1f5f9}.calendar-chip{font-size:.75rem;background:#e8eef9;padding:.2rem;border-radius:.25rem}
+@media(max-width:700px){.calendar-grid{display:none}}</style>
+{% endblock %}

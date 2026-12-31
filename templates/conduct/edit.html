@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}{% block content %}
+<div class="wrap article"><p class="kicker">Class Teacher · {{ enrollment.term }}</p>
+<h1>Conduct · {{ enrollment.student }}</h1>
+{% if published %}<p class="notice">Republishing updates only conduct. Academic results and the Principal’s original approval remain unchanged. A reason is required.</p>
+{% else %}<p>Complete all six ratings and the conduct comment before the Principal publishes the report.</p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}
+{{ form.revision }}{{ form.snapshot }}
+{% for field in form %}{% if not field.is_hidden %}{% if field.name != "reason" or published %}
+<p><label for="{{ field.id_for_label }}">{{ field.label }}</label> {{ field }} {{ field.errors }}</p>
+{% endif %}{% endif %}{% endfor %}
+<button class="btn dark">{% if published %}Republish conduct{% else %}Save draft{% endif %}</button>
+<a class="btn outline" href="{% url 'teacher-reports' %}">Back</a></form></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Review announcement</h1>
+<section class="prose-panel"><p class="kicker">{% if revision.announcement.section %}{{ revision.announcement.section }} · {{ revision.announcement.term }}{% else %}Whole school{% endif %}</p>
+<h2>{{ revision.title }}</h2><p>{{ revision.body|linebreaksbr }}</p>
+<p>{{ revision.get_state_display }} · Expires {{ revision.expires }}{% if revision.urgent %} · Urgent{% endif %}</p>
+{% if revision.state == "submitted" %}<form method="post" action="{% url 'announcement-decide' revision.pk %}" class="actions">{% csrf_token %}
+<button class="btn dark" name="action" value="approve">Approve and publish</button>
+<button class="btn outline" name="action" value="reject">Return for revision</button></form>{% endif %}</section></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ child.get_full_name }}</p><h1>Learning plan</h1>
+<h2>Today's lessons · {{ today }}</h2>{% for slot in today_slots %}<p>{{ slot.start }}–{{ slot.end }} · {{ slot.offering.subject }} · {{ slot.room }}</p>{% empty %}<p>No lessons scheduled today.</p>{% endfor %}
+<h2>Class timetable</h2><div class="table-scroll"><table><thead><tr><th>Term</th><th>Day</th><th>Time</th><th>Subject</th><th>Room</th></tr></thead><tbody>
+{% for slot in slots %}<tr><td>{{ slot.offering.term }}</td><td>{{ slot.get_weekday_display }}</td><td>{{ slot.start }}–{{ slot.end }}</td><td>{{ slot.offering.subject }}</td><td>{{ slot.room }}</td></tr>{% empty %}<tr><td colspan="5">No published timetable.</td></tr>{% endfor %}</tbody></table></div>
+{% include "learning/scheme_list.html" %}
+<h2>Weekly progress</h2>{% for item in progress %}<section class="prose-panel"><h3>{{ item.offering.subject }} · {{ item.week }}</h3><p>{{ item.update|linebreaksbr }}</p></section>{% empty %}<p>No updates yet.</p>{% endfor %}
+<h2>Official syllabuses</h2>{% for item in syllabuses %}<p><a class="link" href="{% url 'parent-syllabus' child.pk item.pk %}">{{ item.offering.subject }} · PDF</a></p>{% empty %}<p>No syllabuses.</p>{% endfor %}</div>{% endblock %}

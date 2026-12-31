@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block content %}<div class="wrap article">
+<p class="kicker">School records</p><h1>Student profiles</h1>
+<form method="get" class="prose-panel"><label for="q">Find a student</label>
+<input id="q" name="q" value="{{ q }}" placeholder="Name or registration number"><button class="btn dark">Search</button></form>
+<div class="cards">{% for student in page %}{% url 'student-profile' student.pk as profile_url %}
+{% include "partials/card.html" with url=profile_url title=student.get_full_name summary=student.username symbol="◎" %}
+{% empty %}<p>No students found.</p>{% endfor %}</div>
+<nav class="actions">{% if page.has_previous %}<a class="btn outline" href="?q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn outline" href="?q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav>
+</div>{% endblock %}

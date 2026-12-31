@@ -1,1 +1,7 @@
-{% extends "public/article.html" %}{% block heading %}School <em>admissions.</em>{% endblock %}{% block copy %}<h2>Speak with the school office</h2><p>For entry requirements, available places and application dates, ask the admissions team at the school office.</p><h3>Already enrolled?</h3><p>The registrar issues your registration number and helps you activate your portal account in person.</p><a class="btn dark" href="/contact/">Contact the school →</a>{% endblock %}
+{% extends "public/article.html" %}{% block heading %}School <em>admissions.</em>{% endblock %}{% block copy %}
+<h2>Apply to Standard Height</h2>
+<p>Parents and guardians can apply online for an open class and term. The registrar can also help you apply at the school office.</p>
+<div class="actions"><a class="btn dark" href="{% url 'admission-apply' %}">Apply for admission</a>
+<a class="btn outline" href="{% url 'admission-status-login' %}">Check application</a></div>
+<h3>Need help?</h3><p>Contact the school office for entry requirements and available places.</p>
+<a class="link" href="{% url 'contact' %}">Contact the school</a>{% endblock %}

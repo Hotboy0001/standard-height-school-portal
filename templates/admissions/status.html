@@ -1,0 +1,7 @@
+{% extends "public/base.html" %}{% block content %}<div class="wrap article"><h1>Application status</h1>
+<div class="prose-panel"><p>{{ application.reference }}</p><h2>{{ application.get_status_display }}</h2>
+<p>{{ application.intake }} · {{ revision.details.first_name }} {{ revision.details.last_name }}</p>
+{% if message %}<p>{{ message.public_message|linebreaksbr }}</p>{% endif %}</div>
+<div class="actions">{% if application.status == "changes" %}<a class="btn dark" href="{% url 'admission-correct' %}">Correct application</a>{% endif %}
+<form method="post" action="{% url 'admission-end' %}">{% csrf_token %}<button class="btn outline">End private session</button></form></div>
+</div>{% endblock %}

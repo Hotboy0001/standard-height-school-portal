@@ -1,0 +1,9 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ kind|title }} biodata</p><h1>{{ target }}</h1>
+<section class="prose-panel">{% if has_photo %}<img src="{% url 'biodata-photo' kind target.pk %}" alt="Profile photo" width="140" height="140" style="object-fit:contain">{% endif %}
+{% if kind == 'student' %}<p>Registration: {{ target.username }}</p>{% if enrollment %}<p>Class: {{ enrollment.section }} · {{ enrollment.term }}</p>{% endif %}{% endif %}
+<dl>{% for label, value in fields %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl></section>
+<div class="actions">{% if can_manage %}<a class="btn dark" href="{% url 'biodata-edit' kind target.pk %}">Manage biodata</a>{% endif %}
+{% if kind == 'student' %}<a class="btn outline" href="{% url 'student-profile' target.pk %}">Student photo and contacts</a>{% endif %}
+{% if can_request %}<a class="btn outline" href="{% url 'biodata-request' kind target.pk %}">Request correction</a>{% endif %}
+{% if can_export %}<a class="btn outline" href="{% url 'biodata-export' kind target.pk 'pdf' %}">Export PDF</a>
+<a class="btn outline" href="{% url 'biodata-export' kind target.pk 'xlsx' %}">Export Excel</a>{% endif %}</div></div>{% endblock %}

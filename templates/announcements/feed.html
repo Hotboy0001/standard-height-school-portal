@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">School updates</p><h1>Announcements</h1>
+<div class="actions">{% if can_manage %}<a class="btn dark" href="{% url 'announcement-manage' %}">Manage announcements</a>{% endif %}
+{% if history %}<a class="btn outline" href="{% url 'announcement-feed' %}">Active notices</a>{% else %}
+<a class="btn outline" href="?history=1">Announcement history</a>{% endif %}</div>
+{% for item in items %}{% with notice=item.published_revision %}<article class="prose-panel">
+<p class="kicker">{% if notice.urgent %}Urgent · Pinned · {% endif %}{% if not item.read %}Unread · {% endif %}
+{% if item.section %}{{ item.section }} · {{ item.term }}{% else %}Whole school{% endif %}</p>
+<h2>{{ notice.title }}</h2><p>{{ notice.body|linebreaksbr }}</p>
+<p>Published {{ notice.approved_at|date:"Y-m-d" }} · Expires {{ notice.expires|date:"Y-m-d" }}</p>
+{% if not item.read %}<form method="post" action="{% url 'announcement-read' item.pk %}">{% csrf_token %}
+<button class="btn outline">Mark as read</button></form>{% endif %}</article>{% endwith %}
+{% empty %}<p>No announcements to display.</p>{% endfor %}</div>{% endblock %}

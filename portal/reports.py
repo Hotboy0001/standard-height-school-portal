@@ -3,10 +3,7 @@ import json
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
 
-from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
-
-from .models import AuditEvent, Enrollment, Offering, ReportRelease, ReportSnapshot, Role, Score
+from .models import Enrollment, Offering, Score
 
 
 def grade(total):
@@ -77,29 +74,3 @@ def calculate(data):
                               "position": position(average, list(averages.values())),
                               "incomplete": average is None}
     return result
-
-
-@transaction.atomic
-def publish(actor, section, term, expected):
-    if actor.role != Role.PRINCIPAL or not actor.is_active:
-        raise PermissionDenied
-    data = class_data(section, term)
-    if not data[0] or not data[1] or fingerprint(data) != expected:
-        raise ValidationError("The class changed. Review the latest draft before publishing.")
-    latest = ReportRelease.objects.filter(section=section, term=term).order_by("-version").first()
-    if latest and latest.fingerprint == expected:
-        raise ValidationError("This class version has already been published.")
-    version = latest.version if latest else 0
-    release = ReportRelease.objects.create(section=section, term=term, version=version + 1,
-                                          approver=actor, fingerprint=expected)
-    ReportSnapshot.objects.bulk_create([
-        ReportSnapshot(release=release, student=student.student, content=json.dumps(calculate_result))
-        for student, calculate_result in snapshot_pairs(data)
-    ])
-    AuditEvent.objects.create(actor=actor, target=actor, action=f"Published class {section.pk} term {term.pk} v{release.version}")
-    return release
-
-
-def snapshot_pairs(data):
-    results = calculate(data)
-    return [(student, results[student.pk]) for student in data[0]]

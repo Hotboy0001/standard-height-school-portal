@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{{ child.get_full_name }}</p><h1>Fee account</h1>
+{% for row in rows %}<section class="prose-panel"><h2>{{ row.term }}</h2><p>Balance {{ row.balance }} · Deadline {{ row.deadline|default:"Not set" }}</p>
+<p>Charges {{ row.charged }} · Payments {{ row.paid }}</p>
+{% for extension in row.extensions %}<p>Approved extension · {{ extension.deadline }}</p>{% endfor %}
+{% if row.hold %}<p class="notice">Report on hold pending administrator release.</p>{% endif %}
+<div class="table-scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th></tr></thead><tbody>
+{% for entry, amount in row.entries %}<tr><td>{{ entry.created|date:"Y-m-d" }}</td><td>{{ entry.get_kind_display }}</td><td>{{ entry.description }}
+{% if entry.active_receipt %}<a class="link" href="{% url 'fee-receipt' entry.active_receipt.pk %}">View receipt</a>{% endif %}</td><td>{{ amount }}</td></tr>{% empty %}<tr><td colspan="4">No entries.</td></tr>{% endfor %}</tbody></table></div></section>{% empty %}<p>No fee records.</p>{% endfor %}</div>{% endblock %}

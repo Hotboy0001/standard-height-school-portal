@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
+<h1>{% if entry %}Edit calendar entry{% else %}Add calendar entry{% endif %}</h1>
+<p>For exams, choose the class, term and matching subject. Holidays cover full days and are public. For schoolwide events leave class and term blank.</p>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}{{ form.expected }}
+<input type="hidden" name="preview" value="{{ preview_token }}">
+{% for field in form %}{% if not field.is_hidden and field.name != "acknowledge" and field.name != "confirm" %}
+<p><label for="{{ field.id_for_label }}">{{ field.label }}</label> {{ field }} {{ field.errors }}</p>{% endif %}{% endfor %}
+{% if overlaps %}<section class="notice"><h2>Scheduling conflicts</h2>
+{% for item in overlaps %}<p>{{ item.title }} · {{ item.section }} · {{ item.venue }} · {{ item.start_time }} – {{ item.end_time }}{% if item.supervisor %} · {{ item.supervisor }}{% endif %}</p>{% endfor %}
+<label>{{ form.acknowledge }} {{ form.acknowledge.label }}</label></section>{% endif %}
+{% if affected %}{% include "calendar/affected.html" %}
+<label>{{ form.confirm }} {{ form.confirm.label }}</label>{% endif %}
+<div class="actions"><button class="btn dark">Publish changes</button><a class="btn outline" href="{% url 'portal-calendar' %}">Back</a></div>
+</form></div>{% endblock %}

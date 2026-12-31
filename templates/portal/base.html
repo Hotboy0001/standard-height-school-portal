@@ -1,1 +1,5 @@
-{% extends "base.html" %}{% block nav %}<nav class="public-nav" aria-label="Portal"><a href="/portal/">Dashboard</a><form action="/sign-out/" method="post">{% csrf_token %}<button class="btn outline">Sign out</button></form></nav>{% endblock %}
+{% extends "base.html" %}{% load announcement_tags homework_tags %}{% block nav %}<nav class="public-nav" aria-label="Portal"><a href="/portal/">Dashboard</a>
+{% unread_announcements user as unread %}<a href="{% url 'announcement-feed' %}">Announcements{% if unread %} ({{ unread }} unread){% endif %}</a>
+<a href="{% url 'portal-calendar' %}">Calendar</a>
+{% unread_homework user as homework_unread %}{% if user.role == "student" or user.role == "guardian" or user.role == "teacher" %}<a href="{% url 'homework-index' %}">Homework{% if homework_unread %} ({{ homework_unread }} new){% endif %}</a>{% endif %}
+<form action="/sign-out/" method="post">{% csrf_token %}<button class="btn outline">Sign out</button></form></nav>{% endblock %}

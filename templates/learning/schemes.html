@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Academic workspace</p><h1>Scheme of work</h1>
+<a class="btn dark" href="{% url 'scheme-new' %}">Add weekly scheme</a>
+{% for item in schemes %}<section class="prose-panel"><h2>{{ item.offering }} · Week {{ item.week }}</h2>
+<p>{{ item.topic }} · {% if item.published %}Published version available{% else %}Draft{% endif %}</p>
+<a class="link" href="{% url 'scheme-edit' item.pk %}">Edit and publish</a></section>{% empty %}<p>No schemes yet.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Homework notifications</h1>
+<a class="link" href="{% url 'homework-index' %}">All homework</a>
+{% for item in notices %}<section class="prose-panel"><p>{{ item.message }} · {{ item.homework.title }} · {{ item.available }}</p>
+{% if not item.read_at %}<form method="post" action="{% url 'homework-read' item.pk %}">{% csrf_token %}
+<button class="btn outline">Mark read</button></form>{% endif %}</section>{% empty %}<p>No notifications.</p>{% endfor %}</div>{% endblock %}

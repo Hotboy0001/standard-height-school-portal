@@ -16,20 +16,18 @@ def digest(value):
 def allow_attempt(request, scope, identifier):
     now = timezone.now()
     AttemptBucket.objects.filter(until__lte=now).delete()
-    allowed = True
     for label, value, limit in [("ip", request.META.get("REMOTE_ADDR", ""), 100), ("id", identifier.casefold(), 12)]:
         key = digest(f"{scope}/{label}/{value}")
         bucket, _ = AttemptBucket.objects.get_or_create(key=key, defaults={"until": now + timedelta(minutes=10)})
         if bucket.count >= limit:
-            allowed = False
-        else:
-            bucket.count += 1
-            bucket.save(update_fields=["count"])
-    return allowed
+            return False
+        bucket.count += 1
+        bucket.save(update_fields=["count"])
+    return True
 
 
 def recovery_targets(actor):
-    accounts = Account.objects.filter(is_active=True, is_superuser=False)
+    accounts = Account.objects.filter(is_active=True, is_superuser=False).exclude(role=Role.GUARDIAN)
     if actor.is_superuser:
         return accounts
     if actor.role == Role.REGISTRAR:

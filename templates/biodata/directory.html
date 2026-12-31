@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>{{ kind|title }} biodata</h1>
+<form method="get" class="prose-panel"><label for="q">Search name or login identifier</label><input id="q" name="q" value="{{ q }}">
+{% if request.GET.incomplete %}<input type="hidden" name="incomplete" value="1">{% endif %}<button class="btn dark">Search</button></form>
+<div class="table-scroll"><table><thead><tr><th>Name</th><th>Class or department</th><th>Completeness</th></tr></thead><tbody>
+{% for row in page %}<tr><td><a class="link" href="{% url 'biodata-detail' kind row.account.pk %}">{{ row.account }}</a></td><td>{{ row.group }}</td>
+<td>{% if row.complete == None %}Limited view{% elif row.complete %}Complete{% else %}Incomplete{% endif %}</td></tr>{% empty %}<tr><td colspan="3">No matching records.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="actions">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&amp;incomplete={{ request.GET.incomplete|default:'' }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&amp;incomplete={{ request.GET.incomplete|default:'' }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</nav></div>{% endblock %}

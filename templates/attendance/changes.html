@@ -1,0 +1,3 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Attendance <em>changes.</em></h1>
+<p>{{ entry.enrollment.student }} · {{ entry.date }}</p>{% for change in changes %}<section class="prose-panel">
+<p>{{ change.actor }} · {{ change.created }}</p><p>{{ change.reason }}</p><p>{{ change.before|default:"New entry" }}</p><p>{{ change.after }}</p></section>{% endfor %}</div>{% endblock %}

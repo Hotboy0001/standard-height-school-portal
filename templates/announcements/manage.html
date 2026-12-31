@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Manage announcements</h1>
+<a class="btn dark" href="{% url 'announcement-new' %}">Create announcement</a>
+{% for row in rows %}<section class="prose-panel"><p class="kicker">{% if row.item.section %}{{ row.item.section }} · {{ row.item.term }}{% else %}Whole school{% endif %}</p>
+<h2>{{ row.latest.title }}</h2><p>Revision {{ row.latest.number }} · {{ row.latest.get_state_display }}</p>
+<div class="actions"><a class="btn outline" href="{% url 'announcement-edit' row.item.pk %}">Edit revision</a>
+{% if publisher %}<a class="btn outline" href="{% url 'announcement-review' row.latest.pk %}">Review</a>{% endif %}</div>
+<details><summary>Revision history</summary>{% for revision in row.item.revisions.all %}<p>Version {{ revision.number }} · {{ revision.title }} · {{ revision.get_state_display }}</p>{% endfor %}</details>
+</section>{% empty %}<p>No announcements yet.</p>{% endfor %}</div>{% endblock %}

@@ -2,4 +2,5 @@
 {% for row in rows %}<section class="prose-panel"><h2>{{ row.term }}</h2><p>Balance: <strong>{{ row.balance }}</strong></p>
 <p>Payment deadline: {{ row.deadline|default:"Not set" }}</p>{% if row.overdue %}<p class="notice">Your payment is overdue. Please contact the school office for help.</p>{% endif %}
 {% if row.hold %}<p class="notice">Report access is on hold. Contact the finance office for verification.</p>{% endif %}
-<ul>{% for entry, amount in row.entries %}<li>{{ entry.get_kind_display }} · {{ amount }} · {{ entry.description }}</li>{% empty %}<li>No entries yet.</li>{% endfor %}</ul></section>{% empty %}<p>No fee records.</p>{% endfor %}</div>{% endblock %}
+<ul>{% for entry, amount in row.entries %}<li>{{ entry.get_kind_display }} · {{ amount }} · {{ entry.description }}
+{% if entry.active_receipt %}<a class="link" href="{% url 'fee-receipt' entry.active_receipt.pk %}">View receipt</a>{% endif %}</li>{% empty %}<li>No entries yet.</li>{% endfor %}</ul></section>{% empty %}<p>No fee records.</p>{% endfor %}</div>{% endblock %}

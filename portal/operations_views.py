@@ -2,6 +2,7 @@ from datetime import time
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from uuid import uuid4
 
 from django import forms
 from django.contrib import messages
@@ -21,6 +22,7 @@ from .operations import apply_hold, balance_for, deadline_for, release_hold, sch
 
 
 class FinanceForm(forms.Form):
+    submission_key = forms.UUIDField(required=False, initial=uuid4, widget=forms.HiddenInput)
     student = forms.ModelChoiceField(queryset=Account.objects.filter(role=Role.STUDENT, is_active=True))
     term = forms.ModelChoiceField(queryset=Term.objects.all())
     action = forms.ChoiceField(choices=[("charge", "Charge"), ("payment", "Payment"),
@@ -28,6 +30,8 @@ class FinanceForm(forms.Form):
     amount = forms.DecimalField(required=False, max_digits=14, decimal_places=2)
     deadline = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     description = forms.CharField(max_length=200)
+    payment_method = forms.ChoiceField(required=False, choices=[("", "Select for payments")] + list(FeeEntry.Method.choices))
+    payment_reference = forms.CharField(required=False, max_length=100, help_text="Bank or payment reference, if available.")
 
     def clean(self):
         data = super().clean()
@@ -41,6 +45,11 @@ class FinanceForm(forms.Form):
                 self.add_error("amount", "Enter a positive amount, or a signed adjustment.")
         if action == "extension" and not data.get("deadline"):
             self.add_error("deadline", "Enter the approved deadline.")
+        if action == "payment":
+            if not data.get("payment_method"):
+                self.add_error("payment_method", "Choose the payment method.")
+            if not data.get("submission_key"):
+                self.add_error(None, "Reload the form before recording a payment.")
         return data
 
 
@@ -64,6 +73,10 @@ def finance(request):
                 elif action == "extension":
                     FeeExtension.objects.create(student=student, term=term, deadline=data["deadline"], actor=request.user)
                     AuditEvent.objects.create(actor=request.user, target=student, action=f"Extended term {term.pk} deadline")
+                elif action == "payment":
+                    from .receipts import record_payment
+                    record_payment(request.user, student, term, int(data["amount"] * 100), data["description"],
+                                   data["payment_method"], data["payment_reference"], data["submission_key"])
                 else:
                     FeeEntry.objects.create(student=student, term=term, kind=action,
                         amount=int(data["amount"] * 100), description=data["description"], actor=request.user)
@@ -126,12 +139,14 @@ def visible_offerings(user):
 @never_cache
 @login_required
 def academics(request):
+    from .models import SchemeWeek
     offerings = visible_offerings(request.user)
     slots = ScheduleSlot.objects.filter(offering__in=offerings).select_related("offering__subject", "offering__section").order_by("weekday", "start")
     syllabuses = Syllabus.objects.filter(offering__in=offerings).select_related("offering__subject", "offering__section")
     progress = WeeklyProgress.objects.filter(offering__in=offerings).select_related("offering__subject", "offering__section").order_by("-week")
     return render(request, "operations/academics.html", {"slots": slots, "syllabuses": syllabuses,
-        "progress": progress, "offerings": offerings.select_related("subject", "section")})
+        "progress": progress, "offerings": offerings.select_related("subject", "section"),
+        "schemes": SchemeWeek.objects.filter(offering__in=offerings, published__isnull=False).select_related("offering__subject", "offering__section")})
 
 
 @never_cache

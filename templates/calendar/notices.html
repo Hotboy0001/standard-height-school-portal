@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Calendar notifications</h1>
+<a class="link" href="{% url 'portal-calendar' %}">School calendar</a>
+{% if user.role != "student" %} · <a class="link" href="{% url 'calendar-preferences' %}">Notification preferences</a>{% endif %}
+{% for item in notices %}<section class="prose-panel"><p>{{ item.revision.data.title }} · {{ item.revision.action }} · {{ item.created|date:"j M Y" }}</p>
+{% if not item.read_at %}<form method="post" action="{% url 'calendar-read' item.pk %}">{% csrf_token %}<button class="btn outline">Mark read</button></form>{% endif %}</section>
+{% empty %}<p>No calendar notifications.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Calendar notification preferences</h1>
+<p>External delivery requires a verified contact and a configured school service. Portal notifications remain available.</p>
+{% if unavailable %}<p class="notice">Ask the registrar to verify your contact details first.</p>
+{% else %}<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn dark">Save preferences</button></form>{% endif %}
+<a class="link" href="{% url 'calendar-notices' %}">Back to notifications</a></div>{% endblock %}

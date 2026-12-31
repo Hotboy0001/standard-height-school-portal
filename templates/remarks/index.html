@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Teacher workspace</p>
+<h1>Teacher remarks</h1><p>Choose an assignment to write weekly remarks or final subject summaries.</p>
+<h2>Class Teacher assignments</h2>{% for item in classes %}<p><a class="link" href="{% url 'remark-roster' 'class' item.pk %}">{{ item.section }} · {{ item.term }}</a></p>
+{% empty %}<p>No class teacher assignments.</p>{% endfor %}
+<h2>Subject assignments</h2>{% for item in subjects %}<p><a class="link" href="{% url 'remark-roster' 'subject' item.pk %}">{{ item.subject }} · {{ item.section }} · {{ item.term }}</a></p>
+{% empty %}<p>No subject assignments.</p>{% endfor %}</div>{% endblock %}

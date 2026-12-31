@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% block content %}<div class="wrap article">
+<p class="kicker">Student profile</p><h1>{{ student.get_full_name }}</h1><p>{{ student.username }}</p>
+<section class="prose-panel"><h2>Profile photo</h2>
+{% if has_photo %}<img src="{% url 'student-profile-photo' student.pk %}" alt="Student profile photo" width="160" height="160" style="object-fit:contain">{% else %}<p>No photo on file.</p>{% endif %}
+{% if can_manage %}<p><a class="btn outline" href="{% url 'student-profile-edit' student.pk %}">Manage photo and profile</a></p>{% endif %}
+</section>
+{% if can_manage or guardians %}<section class="prose-panel"><h2>Guardian details</h2>
+{% for item in guardians %}<div><h3>{{ item.name }}</h3><p>{{ item.relationship }} · {{ item.phone }}</p><p>{{ item.email }} {{ item.address }}</p>
+{% if can_manage %}<a class="btn outline" href="{% url 'student-guardian-edit' student.pk item.pk %}">Edit</a>
+<form method="post" action="{% url 'student-guardian-remove' student.pk item.pk %}">{% csrf_token %}<button class="btn outline">Remove details</button></form>{% endif %}</div>
+{% empty %}<p>No guardian details recorded.</p>{% endfor %}
+{% if can_manage and profile %}<a class="btn outline" href="{% url 'student-guardian-new' student.pk %}">Add guardian details</a>{% endif %}
+</section>{% endif %}
+{% if can_manage or contacts %}<section class="prose-panel"><h2>Emergency contacts</h2>
+{% for item in contacts %}<p><strong>{% if item.priority == 1 %}Primary{% else %}Backup{% endif %}</strong> · {{ item.name }} · {{ item.relationship }} · {{ item.phone }}</p>
+{% empty %}<p>No emergency contacts recorded.</p>{% endfor %}
+{% if can_manage and profile %}<a class="btn outline" href="{% url 'student-contacts-edit' student.pk %}">Manage contacts</a>{% endif %}</section>{% endif %}
+{% if has_application %}<p><a class="btn outline" href="{% url 'student-profile-import' student.pk %}">Review admission details for import</a></p>{% endif %}
+</div>{% endblock %}

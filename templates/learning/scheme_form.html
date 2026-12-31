@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Weekly scheme</h1>
+<p>Saving a draft leaves the published version unchanged.</p><form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}
+<div class="actions"><button class="btn outline" name="action" value="save">Save draft</button>
+<button class="btn dark" name="action" value="publish">Publish week</button></div></form></div>{% endblock %}

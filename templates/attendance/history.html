@@ -1,0 +1,4 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">{% if assignment %}{{ assignment }}{% else %}Student portal{% endif %}</p>
+<h1>Attendance <em>history.</em></h1><div class="table-scroll"><table><thead><tr><th>Date</th>{% if assignment %}<th>Student</th>{% endif %}<th>Status</th><th>Arrival</th></tr></thead>
+<tbody>{% for entry in entries %}<tr><td>{{ entry.date }}</td>{% if assignment %}<td>{{ entry.enrollment.student }}</td>{% endif %}
+<td>{{ entry.get_status_display }}</td><td>{{ entry.arrival|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4">No attendance records yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

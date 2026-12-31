@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Admissions settings</h1>
+<h2>Entry classes and terms</h2><form method="post" class="prose-panel">{% csrf_token %}<input type="hidden" name="mode" value="intake">
+{{ intake_form.as_p }}<button class="btn dark">Add intake</button></form>
+{% for intake in intakes %}<form method="post" class="actions">{% csrf_token %}<input type="hidden" name="mode" value="toggle">
+<input type="hidden" name="intake" value="{{ intake.pk }}"><span>{{ intake }} · {% if intake.accepting %}Open{% else %}Closed{% endif %}</span>
+<button class="btn outline">{% if intake.accepting %}Close{% else %}Open{% endif %}</button></form>{% endfor %}
+{% if super_admin %}<h2>Admissions access</h2><form method="post" class="prose-panel">{% csrf_token %}
+<input type="hidden" name="mode" value="access">{{ access_form.as_p }}<button class="btn dark">Save access</button></form>
+{% for access in accesses %}<p>{{ access.account }} · {% if access.active %}Granted{% else %}Revoked{% endif %}</p>{% endfor %}
+<h2>Rejected application retention</h2><form method="post" class="prose-panel">{% csrf_token %}
+<input type="hidden" name="mode" value="policy">{{ policy_form.as_p }}<button class="btn dark">Save retention period</button></form>
+<form method="post" class="prose-panel">{% csrf_token %}<input type="hidden" name="mode" value="purge">
+<label><input type="checkbox" name="confirm" value="delete" required> Permanently delete eligible rejected applications and photos</label>
+<button class="btn outline">Delete eligible records</button></form>{% endif %}
+</div>{% endblock %}

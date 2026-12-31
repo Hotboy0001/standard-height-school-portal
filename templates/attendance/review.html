@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Academic administration</p><h1>Excuse <em>review.</em></h1>
+{% for entry in entries %}<section class="prose-panel"><h3>{{ entry.enrollment.student }} · {{ entry.enrollment.section }}</h3>
+<p>{{ entry.date }} · {{ entry.excuse_reason }}</p>{% if entry.review_note %}<p>Previous review: {{ entry.review_note }}</p>{% endif %}
+<form method="post" action="{% url 'attendance-decide' entry.pk %}" class="form-stack">{% csrf_token %}
+<input type="hidden" name="revision" value="{{ entry.revision }}"><label>Review note<input name="note" maxlength="300"></label>
+<div class="actions"><button class="btn dark" name="decision" value="approve">Approve</button>
+<button class="btn outline" name="decision" value="reject">Reject and keep pending</button></div></form></section>
+{% empty %}<p>No pending requests.</p>{% endfor %}</div>{% endblock %}

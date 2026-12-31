@@ -7,7 +7,7 @@ from django.utils import timezone
 from .models import (Account, CheckIn, Enrollment, FeeEntry, FeeExtension, Offering, ReportHold,
                      Role, ScheduleSlot, Section, Subject, Term, WeeklyProgress)
 from .operations import apply_hold, balance_for, release_hold, school_today
-from .reports import class_data, fingerprint, publish
+from .test_reports import signed_release
 
 
 class OperationsTests(TestCase):
@@ -29,7 +29,7 @@ class OperationsTests(TestCase):
         FeeEntry.objects.create(student=self.student, term=self.term, kind="charge", amount=10000,
                                 description="Tuition", actor=self.finance)
         hold = apply_hold(self.finance, self.student, self.term, "Overdue")
-        release = publish(self.principal, self.section, self.term, fingerprint(class_data(self.section, self.term)))
+        release = signed_release(self.section, self.term, self.teacher, self.principal)
         self.client.force_login(self.student)
         self.assertEqual(self.client.get(f"/portal/reports/{release.pk}/").status_code, 403)
         FeeEntry.objects.create(student=self.student, term=self.term, kind="payment", amount=10000,

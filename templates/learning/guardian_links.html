@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>{{ guardian.get_full_name }}</h1>
+<h2>Verified children</h2>{% for link in links %}<div class="prose-panel"><p>{{ link.student }} · {{ link.student.username }}</p>
+<form method="post" action="{% url 'guardian-revoke' link.pk %}">{% csrf_token %}<button class="btn outline">Revoke link</button></form></div>{% empty %}<p>No active links.</p>{% endfor %}
+<form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}<button class="btn dark">Link verified child</button></form>
+<form method="post" action="{% url 'guardian-reset' guardian.pk %}">{% csrf_token %}<button class="btn outline">Reset password in person</button></form></div>{% endblock %}

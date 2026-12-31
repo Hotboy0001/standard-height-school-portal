@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Daily register</p><h1>Student <em>attendance.</em></h1>
+{% if user.is_superuser or user.role == "academic" %}<div class="actions">
+<a class="btn dark" href="{% url 'attendance-review' %}">Review excuses</a>
+<a class="btn outline" href="/admin/portal/classteacher/">Class teacher assignments</a>
+<a class="btn outline" href="/admin/portal/schoolholiday/">School holidays</a></div>{% endif %}
+{% if summary_date %}<h2>School daily summary</h2>
+<form method="get" class="search"><label for="summary-date">Date</label><input id="summary-date" type="date" name="date" value="{{ summary_date|date:'Y-m-d' }}"><button class="btn outline">View summary</button></form>
+<div class="cards">{% for item in summary %}<section class="card"><h3>{{ item.status }}</h3><p>{{ item.total }} students</p></section>
+{% empty %}<p>No attendance recorded for this date.</p>{% endfor %}</div>{% endif %}
+<h2>Class registers</h2><div class="cards">{% for assignment in assignments %}
+<section class="card"><h3>{{ assignment.section }}</h3><p>{{ assignment.term }} · {{ assignment.teacher }}</p>
+<div class="actions"><a class="btn dark" href="{% url 'student-register' assignment.pk %}">Open register</a>
+<a class="link" href="{% url 'student-history' assignment.pk %}">History</a></div></section>
+{% empty %}<p>No class teacher assignments yet.</p>{% endfor %}</div></div>{% endblock %}

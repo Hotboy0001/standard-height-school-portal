@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article receipt-page">
+<style>@media print { @page { size: A4; margin: 16mm; } body * { visibility: hidden; }
+.receipt-sheet, .receipt-sheet * { visibility: visible; } .receipt-sheet { position: absolute; top: 0; left: 0; width: 100%; }
+.receipt-actions { display: none !important; } }</style>
+<div class="actions receipt-actions"><button type="button" class="btn dark" onclick="window.print()">Print A4</button>
+<a class="btn outline" href="{% url 'fee-receipt-pdf' receipt.pk 'a4' %}">Download A4 PDF</a>
+<a class="btn outline" href="{% url 'fee-receipt-pdf' receipt.pk 'thermal' %}">Download 80 mm PDF</a>
+{% if can_correct and not receipt.voided %}<a class="btn outline" href="{% url 'fee-receipt-correct' receipt.pk %}">Void and replace</a>{% endif %}</div>
+<section class="prose-panel receipt-sheet"><img src="{% url 'fee-receipt-logo' receipt.pk %}" alt="School logo" width="90" height="90" style="object-fit:contain">
+<h1>Standard Height International School</h1><h2>Fee payment receipt</h2>
+{% if receipt.voided %}<p class="notice"><strong>VOID</strong> · This receipt has been replaced.</p>{% endif %}
+<dl><dt>Receipt number</dt><dd>{{ receipt.number }}</dd><dt>Student</dt><dd>{{ data.student }}</dd>
+<dt>Registration</dt><dd>{{ data.registration }}</dd><dt>Class</dt><dd>{{ data.class }}</dd>
+<dt>Term</dt><dd>{{ data.term }}</dd><dt>Payment date</dt><dd>{{ data.date }}</dd>
+<dt>Amount paid</dt><dd>{{ data.amount_display }}</dd><dt>Method</dt><dd>{{ data.method_label }}</dd>
+<dt>Reference</dt><dd>{{ data.reference }}</dd><dt>Balance after payment</dt><dd>{{ data.balance_display }}</dd></dl>
+{% if receipt.replaces_id %}<p>Replaces {{ receipt.replaces.number }}</p>{% endif %}
+{% if receipt.voided and receipt.replacement %}<p class="receipt-actions"><a href="{% url 'fee-receipt' receipt.replacement.pk %}">View replacement</a></p>{% endif %}
+{% if can_correct and receipt.voided %}<p class="receipt-actions">Void reason: {{ receipt.void_reason }}</p>{% endif %}
+</section></div>{% endblock %}

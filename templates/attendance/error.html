@@ -1,0 +1,2 @@
+{% extends "portal/base.html" %}{% block content %}<div class="authbox"><h1>Attendance needs review.</h1>
+{{ form.errors }}<a class="link" href="{% url 'student-register' assignment.pk %}?date={{ day|date:'Y-m-d' }}">Return to register</a></div>{% endblock %}

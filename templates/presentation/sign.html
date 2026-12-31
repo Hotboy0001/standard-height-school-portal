@@ -1,0 +1,5 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>{{ enrollment.student }}</h1>
+<p>{{ enrollment.section }} · {{ enrollment.term }}</p>
+{% if result %}<div class="table-scroll">{% include "reports/subjects.html" %}</div>{% endif %}
+{% if subjects %}<h2>Final subject remarks</h2>{% for item in subjects %}<p>{{ item.subject }} · {{ item.name }} · {{ item.text|default:"Pending" }}</p>{% endfor %}{% endif %}
+<form method="post" class="prose-panel">{% csrf_token %}{{ form.as_p }}<button class="btn dark">Save sign-off or remark</button></form></div>{% endblock %}

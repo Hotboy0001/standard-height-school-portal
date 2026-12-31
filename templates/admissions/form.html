@@ -1,0 +1,10 @@
+{% extends "public/base.html" %}
+{% block content %}<div class="wrap article"><p class="kicker">Standard Height admissions</p><h1>{{ title }}</h1>
+{% if open_intakes == False %}<p class="notice">Applications are currently closed. Please contact the school office.</p>
+{% else %}<form method="post" enctype="multipart/form-data" class="prose-panel">{% csrf_token %}
+{% if submission_token %}<input type="hidden" name="submission_token" value="{{ submission_token }}">{% endif %}
+{% if version %}{{ version.as_p }}<p>Leave the photo blank to keep the current photo.</p>{% endif %}
+{{ form.as_p }}<button class="btn dark" type="submit">{% if status_login %}Check application{% else %}Submit{% endif %}</button>
+</form>{% endif %}
+{% if status_login %}<p>Have lost your code? Visit the registrar with proof of identity.</p>{% endif %}
+<p><a class="link" href="{% url 'admissions' %}">Back to admissions</a></p></div>{% endblock %}

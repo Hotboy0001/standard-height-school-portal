@@ -1,0 +1,6 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Published weekly remarks</p>
+<h1>{{ student.get_full_name|default:student.username }}</h1>
+{% for row in rows %}<section class="prose-panel"><h2>Week of {{ row.remark.week_start }}</h2>
+<p>{% if row.remark.offering %}{{ row.remark.offering.subject }}{% else %}Class Teacher{% endif %} · {{ row.remark.teacher }}</p>
+<p>{{ row.version.text|linebreaksbr }}</p><small>Published {{ row.version.published }}</small></section>
+{% empty %}<p>No weekly remarks have been published yet.</p>{% endfor %}</div>{% endblock %}

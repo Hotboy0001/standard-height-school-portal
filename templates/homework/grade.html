@@ -1,0 +1,17 @@
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
+<p class="kicker">{{ item.title }} · {{ item.offering.subject }}</p><h1>Grade · {{ enrollment.student }}</h1>
+<p>Available marks {{ item.possible }}</p>{% if error %}<p class="notice">{{ error }}</p>{% endif %}
+{% for attempt in attempts %}<section class="prose-panel"><h2>Attempt {{ attempt.number }}</h2>
+<p>{{ attempt.submitted }} {% if attempt.late %}· Late{% endif %}</p><p>{{ attempt.text|linebreaksbr }}</p>
+{% for file in attempt.files.all %}<p><a class="link" href="{% url 'homework-file' file.pk %}">{{ file.name }}</a></p>{% endfor %}</section>{% endfor %}
+{% if attempts %}<form method="post">{% csrf_token %}{{ form.as_p }}<div class="actions">
+<button class="btn outline" name="action" value="draft">Save private draft</button>
+<button class="btn dark" name="action" value="publish">Publish grade</button></div></form>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<button class="btn outline" name="action" value="open">Open another attempt</button></form>
+{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
+<p><label>Correction reason if needed <input name="reason" maxlength="300"></label></p>
+<button class="btn outline" name="action" value="missing">Confirm missing as zero</button></form>{% endif %}
+<h2>Published grade history</h2>{% for grade in grades %}<p>{{ grade.score }} / {{ item.possible }} · {{ grade.published }} · {{ grade.actor }}
+{% if grade.reason %}· {{ grade.reason }}{% endif %}</p>{% empty %}<p>No published grades.</p>{% endfor %}
+<a class="link" href="{% url 'homework-manage' item.pk %}">Class submissions</a></div>{% endblock %}
