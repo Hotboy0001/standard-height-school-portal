@@ -1,14 +1,26 @@
-{% extends "portal/base.html" %}{% block content %}
-<div class="wrap article broadsheet"><p class="kicker">Principal review · Draft</p><h1>{{ section }} · {{ term }}</h1>
-<p>Draft broadsheet · Not an approved report</p>
-<div class="actions print-button"><button type="button" class="btn dark" data-print>Print broadsheet</button>
-<a class="link" href="{% url 'review' section.pk term.pk %}">Back to review</a></div>
-{% for group in groups %}<section class="broadsheet-group">
-{% if not forloop.first %}<p>Subject group {{ forloop.counter }}</p>{% endif %}
-<div class="table-scroll"><table><thead><tr><th scope="col">Student</th>
-{% for offering in group.offerings %}<th scope="col">{{ offering.subject }}</th>{% endfor %}
-<th scope="col">Average</th><th scope="col">Position</th></tr></thead><tbody>
-{% for row in group.rows %}<tr><th scope="row">{{ row.student }}</th>
-{% for subject in row.subjects %}<td>{{ subject.total|default_if_none:"Pending" }} · {{ subject.grade }}</td>{% endfor %}
-<td>{{ row.average|default_if_none:"Incomplete" }}</td><td>{{ row.position|default_if_none:"Pending" }}</td></tr>{% endfor %}
-</tbody></table></div></section>{% empty %}<p>No subjects configured.</p>{% endfor %}</div>{% endblock %}
+{% for sheet in broadsheets %}
+<article class="wrap article print-only broadsheet">
+  <p>Standard Height International Schools</p>
+  <h1>{{ section }} result broadsheet</h1>
+  <p>{{ term }} · Draft for Principal review · {{ sheet.rows|length }} student{{ sheet.rows|length|pluralize }}{% if broadsheets|length > 1 %} · Subject group {{ forloop.counter }} of {{ broadsheets|length }}{% endif %}</p>
+  <p>Subject totals are out of 100. A dash indicates marks are pending.</p>
+  <table class="data-table">
+    <thead><tr>
+      <th scope="col">Student / Registration</th>
+      {% for subject in sheet.subjects %}<th scope="col">{{ subject.subject }}</th>{% endfor %}
+      <th scope="col" class="number">Average</th><th scope="col">Class position</th>
+    </tr></thead>
+    <tbody>
+      {% for row in sheet.rows %}
+        <tr>
+          <th scope="row">{{ row.enrollment.student }}<br>{{ row.enrollment.student.username }}</th>
+          {% for mark in row.marks %}<td>{% if mark.total is not None %}{{ mark.total }} · {{ mark.grade }}{% else %}—{% endif %}</td>{% endfor %}
+          <td class="number">{{ row.average|default_if_none:"—" }}</td>
+          <td>{{ row.position|default_if_none:"Pending" }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="report-signatures"><section><p>Reviewed by __________________________________</p><p>Date ____________________</p></section></div>
+</article>
+{% endfor %}

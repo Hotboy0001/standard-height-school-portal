@@ -1,38 +1,83 @@
-{% extends "portal/base.html" %}{% block title %}Dashboard · Standard Height{% endblock %}
-{% load admission_tags %}{% block content %}{% admissions_workspace user as show_admissions %}<div class="wrap article">
-<p class="kicker">{% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display }}{% endif %} portal</p>
-<h1>School dashboard</h1>
-{% if student %}
-<h2>My schoolwork</h2><ul class="task-list">
-<li class="task-row"><strong>Published reports</strong><span>{{ reports|length }} reports</span></li>
-{% for release in reports %}<li class="task-row"><span>{{ release.term }} · Version {{ release.version }}</span>
-{% if release.held %}<a class="link" href="{% url 'my-fees' %}">On hold · View fees</a>{% else %}<a class="link" href="{% url 'report' release.pk %}">View report</a>{% endif %}</li>{% endfor %}
-<li class="task-row"><strong>Homework and assignments</strong><a class="link" href="{% url 'homework-index' %}">View homework</a></li>
-<li class="task-row"><strong>Fees</strong><span>{% if fee_deadline %}Due {{ fee_deadline }} · {% endif %}<a class="link" href="{% url 'my-fees' %}">View fee account</a></span></li>
-</ul>
-{% if enrollment %}<h2>My enrollment</h2><p>{{ enrollment.section }} · {{ enrollment.term }} · {{ user.username }}</p>
-<ul>{% for item in offerings %}<li>{{ item.subject }}</li>{% empty %}<li>No subjects assigned yet.</li>{% endfor %}</ul>{% else %}<p>No current enrollment. Contact the registrar.</p>{% endif %}
-{% elif teacher %}
-<h2>Teaching assignments</h2><ul class="task-list">
-{% for item in offerings %}<li class="task-row"><div><strong>{{ item.subject }} · {{ item.section }}</strong>
-<small>{{ item.student_count }} students · {{ item.missing_count }} missing score components</small></div>
-<div class="actions"><a class="btn dark" href="{% url 'marks' item.pk %}">Gradebook</a><a class="link" href="{% url 'roster' item.pk %}">Roster</a></div></li>
-{% empty %}<li class="task-row">No teaching assignments for the current term.</li>{% endfor %}</ul>
-{% elif review_term %}
-<h2>Principal report review · {{ review_term }}</h2><ul class="task-list">{% for section in review_sections %}
-<li class="task-row"><strong>{{ section }}</strong><a class="link" href="{% url 'review' section.pk review_term.pk %}">Review reports</a></li>
-{% empty %}<li>No classes configured.</li>{% endfor %}</ul>
-{% elif registrar or manager %}
-<h2>Registrar and administration</h2><ul class="task-list">
-{% if show_admissions %}<li class="task-row"><strong>Admissions applications</strong><a class="link" href="{% url 'admission-queue' %}">Open admissions</a></li>{% endif %}
-{% if registrar %}<li class="task-row"><strong>School setup</strong><a class="link" href="/admin/">Manage accounts and classes</a></li>
-<li class="task-row"><strong>Account access</strong><a class="link" href="{% url 'recovery' %}">Issue recovery code</a></li>{% endif %}
-{% if user.is_superuser %}<li class="task-row"><strong>Staff permissions</strong><a class="link" href="{% url 'roles' %}">Manage roles</a></li>{% endif %}</ul>
-{% elif user.role == "academic" %}
-<h2>Academic administration</h2><ul class="task-list"><li class="task-row"><strong>Attendance</strong><a class="link" href="{% url 'student-attendance' %}">Review attendance</a></li>
-<li class="task-row"><strong>Timetables and syllabuses</strong><a class="link" href="{% url 'academics' %}">Manage academics</a></li>
-<li class="task-row"><strong>Published reports</strong><a class="link" href="{% url 'staff-reports' %}">View reports</a></li></ul>
-{% elif user.role == "operations" %}
-<h2>Daily operations</h2><ul class="task-list"><li class="task-row"><strong>Teacher arrivals</strong><a class="link" href="{% url 'attendance' %}">View check-ins</a></li></ul>
-{% endif %}
-{% include "operations/links.html" %}</div>{% endblock %}
+{% extends "portal/base.html" %}
+{% load admission_tags %}
+{% block title %}Dashboard · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  {% if teacher %}
+    <header class="page-head">
+      <div><h1>Teaching assignments</h1><p>Current term · {{ user.get_full_name|default:user.username }}</p></div>
+      <div class="actions">
+        <a class="btn dark" href="{% url 'student-attendance' %}">Open attendance</a>
+        <a class="btn outline" href="{% url 'teacher-reports' %}">Report sign-offs</a>
+      </div>
+    </header>
+    <ul class="task-list">
+      {% for item in offerings %}
+        <li><div><a class="link" href="{% url 'marks' item.pk %}">{{ item.subject }} · {{ item.section }}</a>
+          <p class="task-context">{{ item.term }} · {{ item.student_count }} student{{ item.student_count|pluralize }}{% if item.student_count %} · {{ item.missing_components }} missing score{{ item.missing_components|pluralize }}{% endif %}</p></div>
+          <a class="link" href="{% url 'roster' item.pk %}">View roster<span class="sr-only"> for {{ item.subject }} · {{ item.section }}</span></a></li>
+      {% empty %}
+        <li class="empty-state">No current teaching assignments. Ask the registrar to confirm your subjects and classes.</li>
+      {% endfor %}
+    </ul>
+  {% elif student %}
+    <header class="page-head">
+      <div>
+        <h1>My school record</h1>
+        <p>{{ user.get_full_name|default:user.username }} · {{ user.username }}</p>
+        {% if enrollment %}<p>{{ enrollment.section }} · {{ enrollment.term }}</p>{% endif %}
+      </div>
+      <div class="actions"><a class="btn dark" href="{% url 'homework-index' %}">Open homework</a><a class="btn outline" href="{% url 'academics' %}">View timetable</a></div>
+    </header>
+    {% if not enrollment %}<p class="empty-state">No current enrollment. Ask the registrar to confirm your class.</p>{% endif %}
+    <h2>Published reports</h2>
+    <ul class="task-list">
+      {% for release in reports %}
+        <li>
+          <span>{{ release.term }} · Version {{ release.version }}</span>
+          {% if release.held %}
+            {% include "partials/status_badge.html" with label="On hold" tone="flag" %}
+            <a class="link" href="{% url 'my-fees' %}">View fees</a>
+          {% else %}
+            <a class="link" href="{% url 'report' release.pk %}">Open report<span class="sr-only"> for {{ release.term }}</span></a>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="empty-state">No published reports. Reports appear here after Principal approval.</li>
+      {% endfor %}
+    </ul>
+    {% if fee_deadline %}<p><a class="link" href="{% url 'my-fees' %}">Term fee deadline</a> · {{ fee_deadline|date:"j M Y" }}</p>{% endif %}
+    {% if enrollment and offerings %}
+      <details><summary>Subjects in {{ enrollment.section }}</summary><ul>{% for item in offerings %}<li>{{ item.subject }}</li>{% endfor %}</ul></details>
+    {% endif %}
+  {% elif user.role == "principal" %}
+    <header class="page-head"><div><h1>Report review</h1>{% if review_term %}<p>{{ review_term }}</p>{% endif %}</div></header>
+    <ul class="task-list">
+      {% if review_term %}
+        {% for section in review_sections %}
+          <li><span>{{ section }}</span><a class="link" href="{% url 'review' section.pk review_term.pk %}">Review reports<span class="sr-only"> for {{ section }}</span></a></li>
+        {% empty %}<li class="empty-state">No classes are configured. Ask the registrar to check school setup.</li>{% endfor %}
+      {% else %}<li class="empty-state">No current term. Ask the registrar to open a term in school setup.</li>{% endif %}
+    </ul>
+  {% elif manager %}
+    {% admissions_workspace user as show_admissions %}
+    <header class="page-head"><div><h1>{% if registrar %}Registrar workspace{% else %}School administration{% endif %}</h1></div></header>
+    <ul class="task-list">
+      {% if show_admissions %}<li><span>Admissions applications</span><a class="link" href="{% url 'admission-queue' %}">Open application queue</a></li>{% endif %}
+      {% if registrar %}
+        <li><span>Enrollment, accounts and assignments</span><a class="link" href="{% url 'admin:index' %}">Open school setup</a></li>
+        <li><span>Activation and password recovery</span><a class="link" href="{% url 'recovery' %}">Issue an access code</a></li>
+        <li><span>Guardian links</span><a class="link" href="{% url 'guardian-accounts' %}">Manage guardian accounts</a></li>
+      {% else %}<li><span>Student records</span><a class="link" href="{% url 'student-profiles' %}">Open student profiles</a></li>{% endif %}
+      {% if user.is_superuser %}<li><span>Staff roles</span><a class="link" href="{% url 'roles' %}">Manage permissions</a></li>{% endif %}
+    </ul>
+  {% elif user.role == "academic" %}
+    <header class="page-head"><div><h1>Academic administration</h1></div><a class="btn dark" href="{% url 'attendance-review' %}">Review attendance excuses</a></header>
+  {% elif user.role == "operations" %}
+    <header class="page-head"><div><h1>School operations</h1></div><a class="btn dark" href="{% url 'attendance' %}">View today’s teacher arrivals</a></header>
+  {% else %}
+    <h1>School portal</h1>
+  {% endif %}
+  {% include "operations/links.html" %}
+</div>
+{% endblock %}

@@ -1,8 +1,14 @@
-{% extends "portal/base.html" %}{% load static %}
+{% extends "portal/base.html" %}
+{% load static %}
 {% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>{% endblock %}
 {% block title %}Class roster · Standard Height{% endblock %}
-{% block content %}<div class="wrap article"><p class="kicker">{{ offering.section }} · {{ offering.term }}</p>
-<h1>{{ offering.subject }} roster</h1>
-<a class="btn dark" href="{% url 'marks' offering.pk %}">Enter or upload marks</a>
-{% include "partials/filter_bar.html" %}
-{% include "partials/roster.html" %}</div>{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head">
+    <div><p class="kicker">{{ offering.section }} · {{ offering.term }}</p><h1>{{ offering.subject }} roster</h1></div>
+    <a class="btn dark" href="{% url 'marks' offering.pk %}">Open gradebook</a>
+  </header>
+  {% include "partials/filter_bar.html" %}
+  {% include "partials/roster.html" %}
+</div>
+{% endblock %}

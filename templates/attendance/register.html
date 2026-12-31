@@ -1,6 +1,6 @@
 {% extends "portal/base.html" %}{% load static %}
 {% block scripts %}<script src="{% static 'htmx.min.js' %}" defer></script>{% endblock %}
-{% block content %}<div class="wrap article"><p class="kicker">{{ assignment.term }}</p><h1>{{ assignment.section }} <em>register.</em></h1>
+{% block content %}<div class="wrap article"><p class="kicker">{{ assignment.term }}</p><h1>{{ assignment.section }} attendance register</h1>
 <form method="get" class="search"><label for="date">School date</label><input id="date" type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button class="btn outline">Open date</button></form>
 <p>Late arrivals begin at 8:00 a.m. Nigerian time. Unmarked students remain unmarked.</p>
 <details><summary>Dates in {{ day|date:"F Y" }}</summary><div class="actions">
@@ -10,6 +10,6 @@
 {% if readonly_reason %}<p class="notice">{{ readonly_reason }}</p>
 {% for row in rows %}<p>{{ row.enrollment.student }}{% if row.entry %} · {{ row.entry.get_status_display }}{% endif %}</p>{% endfor %}
 {% else %}
-{% for row in rows %}{% include "attendance/row.html" with enrollment=row.enrollment entry=row.entry form=row.form %}{% empty %}<p>No enrolled students.</p>{% endfor %}
+{% for row in rows %}{% include "attendance/row.html" with enrollment=row.enrollment entry=row.entry form=row.form %}{% empty %}<p class="empty-state">No students are enrolled in this section. Ask the registrar to check the class list.</p>{% endfor %}
 {% endif %}
 </div>{% endblock %}

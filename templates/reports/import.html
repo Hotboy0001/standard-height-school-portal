@@ -1,9 +1,25 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Import marks</h1>
-<p>{{ offering }} · CSV header must be registration,test,note,exam,reason. Leave missing marks blank.</p>
-{% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}
-{% if token %}<h2>Preview · {{ preview|length }} rows</h2><div class="table-frame"><div class="table-scroll" tabindex="0" aria-label="CSV preview"><table class="data-table">
-<thead><tr><th scope="col">Registration</th><th scope="col">Test</th><th scope="col">Note</th><th scope="col">Exam</th><th scope="col">Reason</th></tr></thead>
-<tbody>{% for row in preview %}<tr><th scope="row">{{ row.registration }}</th><td>{{ row.test }}</td><td>{{ row.note }}</td><td>{{ row.exam }}</td><td>{{ row.reason }}</td></tr>{% empty %}<tr><td colspan="5">No marks have been saved yet.</td></tr>{% endfor %}</tbody></table></div></div>
-<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn dark">Save draft import</button></form>
-{% else %}<form method="post" enctype="multipart/form-data" class="form-stack">{% csrf_token %}<label for="csv-file">CSV file, up to 64 KB</label><input id="csv-file" type="file" name="file" accept=".csv,text/csv" required><button class="btn dark">Preview upload</button></form>{% endif %}
-<a class="link" href="{% url 'marks' offering.pk %}">Back to marks</a></div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}Import marks · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head"><div><p class="kicker">{{ offering }}</p><h1>Import marks</h1></div>
+    <a class="link" href="{% url 'marks' offering.pk %}">Back to gradebook</a></header>
+  <p>Use a UTF-8 CSV with header <code>registration,test,note,exam,reason</code>. Leave missing marks blank.</p>
+  {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+  {% if token %}
+    <h2>Preview · {{ preview|length }} row{{ preview|length|pluralize }}</h2>
+    <p>Check the registration and scores before saving. No marks have been saved yet.</p>
+    <div class="table-frame"><div class="table-scroll" data-scroll role="region" aria-label="Import preview" tabindex="0">
+      <table class="data-table"><thead><tr><th scope="col" class="pinned">Registration</th><th scope="col" class="number">Test /30</th><th scope="col" class="number">Note /10</th><th scope="col" class="number">Exam /60</th><th scope="col">Reason</th></tr></thead>
+        <tbody>{% for row in preview %}<tr><th scope="row" class="pinned">{{ row.registration }}</th><td class="number">{{ row.test|default:"—" }}</td><td class="number">{{ row.note|default:"—" }}</td><td class="number">{{ row.exam|default:"—" }}</td><td>{{ row.reason }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div></div>
+    <form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn dark">Save imported drafts</button></form>
+  {% else %}
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+      {% csrf_token %}<div><label for="marks-file">CSV file, up to 64 KB</label><input id="marks-file" type="file" name="file" accept=".csv,text/csv" required></div>
+      <button class="btn dark">Preview upload</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

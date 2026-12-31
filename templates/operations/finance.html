@@ -1,20 +1,53 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
-<p class="kicker">Finance workspace</p><h1>Fee records</h1>
-<h2>Active report holds</h2><ul class="task-list">{% for hold in holds %}
-<li class="task-row"><div><strong>{{ hold.student }} · {{ hold.term }}</strong><small>{{ hold.reason }}</small></div>
-<form method="post" action="{% url 'unlock' hold.pk %}">{% csrf_token %}<button class="btn outline">Verify account and release hold</button></form></li>
-{% empty %}<li class="task-row">No active holds.</li>{% endfor %}</ul>
-<div class="actions"><a class="btn outline" href="{% url 'fee-receipts' %}">Manage receipts and past payments</a></div>
-<h2>Record a transaction</h2><form method="post" class="form-stack prose-panel">{% csrf_token %}{{ form.as_div }}
-<p>Amounts are in naira. Enter a signed amount for adjustments.</p><button class="btn dark">Save record</button></form>
-<h2>All-term totals</h2><ul class="task-list"><li class="task-row"><strong>Charges</strong>{{ charged }}</li>
-<li class="task-row"><strong>Payments</strong>{{ paid }}</li><li class="task-row"><strong>Net balance</strong>{{ outstanding }}</li></ul>
-<h2>Recent ledger entries</h2><div class="table-frame" data-table-frame><div class="table-scroll" tabindex="0" aria-label="Fee ledger">
-<table class="data-table"><thead><tr><th scope="col">Student</th><th scope="col">Term</th><th scope="col">Type</th>
-<th scope="col" class="numeric">Amount</th><th scope="col">Description / receipt</th></tr></thead>
-<tbody>{% for entry in entries %}<tr><th scope="row">{{ entry.student }}</th><td>{{ entry.term }}</td><td>{{ entry.get_kind_display }}</td>
-<td class="numeric">{{ entry.amount_display }}</td><td>{{ entry.description }}
-{% if entry.kind == "payment" %}{% if entry.receipt %}<a class="link" href="{% url 'fee-receipt' entry.receipt.pk %}">{{ entry.receipt.number }}</a>
-{% else %}<a class="link" href="{% url 'fee-receipt-historical' entry.pk %}">Verify and issue receipt</a>{% endif %}{% endif %}</td></tr>
-{% empty %}<tr><td colspan="5">No ledger entries yet. Record a transaction above.</td></tr>{% endfor %}</tbody></table></div></div>
-</div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}Fees and receipts · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head">
+    <div><h1>Fees and receipts</h1><p>Bursar ledger · All terms</p></div>
+    <div class="actions"><a class="btn dark" href="#record-transaction">Record a fee transaction</a>
+      <a class="btn outline" href="{% url 'fee-receipts' %}">Find a receipt</a></div>
+  </header>
+
+  <h2>Report holds to review</h2>
+  <ul class="task-list">
+    {% for hold in holds %}
+      <li><div><strong>{{ hold.student }}</strong><p>{{ hold.term }} · {{ hold.reason }}</p></div>
+        <form method="post" action="{% url 'unlock' hold.pk %}">
+          {% csrf_token %}<button class="btn outline">Verify account and release hold</button>
+        </form></li>
+    {% empty %}<li class="empty-state">No active report holds.</li>{% endfor %}
+  </ul>
+
+  <h2 id="record-transaction">Record a fee transaction</h2>
+  <form method="post" action="#record-transaction" class="form-stack prose-panel">
+    {% csrf_token %}{{ form.as_div }}
+    <p>Amounts are in naira. Use a signed amount for adjustments.</p>
+    <button class="btn dark">Save ledger entry</button>
+  </form>
+
+  <h2>Recent ledger entries</h2>
+  <dl class="metrics">
+    <div><dt>Charges</dt><dd>{{ charged }}</dd></div>
+    <div><dt>Payments</dt><dd>{{ paid }}</dd></div>
+    <div><dt>Net balance</dt><dd>{{ outstanding }}</dd></div>
+  </dl>
+  <div class="table-frame"><div class="table-scroll" data-scroll tabindex="0" role="region" aria-label="Recent ledger entries">
+    <table class="data-table">
+      <thead><tr><th scope="col">Student</th><th scope="col">Term</th><th scope="col">Type</th><th scope="col" class="number">Amount (kobo)</th><th scope="col">Description / Receipt</th></tr></thead>
+      <tbody>
+        {% for entry in entries %}
+          <tr><th scope="row">{{ entry.student }}</th><td>{{ entry.term }}</td><td>{{ entry.get_kind_display }}</td><td class="number">{{ entry.amount }}</td>
+            <td>{{ entry.description }}
+              {% if entry.kind == "payment" %}
+                {% with receipt=entry.active_receipt %}
+                  {% if receipt %}<a class="link" href="{% url 'fee-receipt' receipt.pk %}">{{ receipt.number }}</a>
+                  {% else %}<a class="link" href="{% url 'fee-receipt-historical' entry.pk %}">Verify and issue receipt<span class="sr-only"> for payment {{ entry.pk }}</span></a>{% endif %}
+                {% endwith %}
+              {% endif %}
+            </td></tr>
+        {% empty %}<tr><td colspan="5">No ledger entries. Use the transaction form to add the first entry.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+</div>
+{% endblock %}

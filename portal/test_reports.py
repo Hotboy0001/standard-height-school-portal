@@ -60,6 +60,30 @@ class ReportTests(TestCase):
             Score.objects.create(enrollment=enrollment, offering=cls.offering, test=30, note=10,
                                  exam=None if i == 34 else 45, editor=cls.teacher)
 
+    def test_gradebook_inline_save_validation_and_row_revisions(self):
+        self.client.force_login(self.teacher)
+        gradebook = f"/portal/marks/{self.offering.pk}/"
+        page = self.client.get(gradebook)
+        self.assertContains(page, "1 missing score")
+        revisions = {row["enrollment"].pk: row["form"].initial["revision"] for row in page.context["rows"]}
+        first, second = self.students[:2]
+
+        def submit(enrollment, test):
+            return self.client.post(f"{gradebook}edit/{enrollment.pk}/",
+                {"test": test, "note": "0", "exam": "45", "revision": revisions[enrollment.pk]},
+                headers={"X-Gradebook-Row": "1"})
+
+        invalid = submit(first, "18.5000000001")
+        self.assertEqual(invalid.status_code, 422)
+        self.assertContains(invalid, "half mark", status_code=422)
+        for enrollment in (first, second):
+            saved = submit(enrollment, "18.5")
+            self.assertEqual(saved.status_code, 200)
+            self.assertEqual(saved["X-Gradebook-Row"], "1")
+            score = Score.objects.get(enrollment=enrollment, offering=self.offering)
+            self.assertEqual((score.test, score.note), (Decimal("18.5"), Decimal("0")))
+        self.assertContains(submit(first, "20"), "Reload gradebook", status_code=409)
+
     def test_grades_and_incomplete_positions(self):
         self.assertEqual([grade(Decimal(n)) for n in ["39.5", "40", "50", "60", "70"]], ["F", "D", "C", "B", "A"])
         result = calculate(class_data(self.section, self.term))

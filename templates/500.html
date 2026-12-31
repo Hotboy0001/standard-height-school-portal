@@ -1,3 +1,9 @@
-{% extends "base.html" %}{% block title %}Something went wrong · Standard Height{% endblock %}
-{% block content %}<div class="wrap article"><p class="kicker">500</p><h1>Something went wrong</h1>
-<p>Please try again later.</p><p><a class="btn outline" href="{% url 'home' %}">Return to school website</a></p></div>{% endblock %}
+{% extends "public/base.html" %}
+{% block title %}School portal temporarily unavailable · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <h1>School portal temporarily unavailable</h1>
+  <p>Try again shortly. If a save was interrupted, reopen the record to confirm its current status.</p>
+  <p><a class="link" href="{% url 'dashboard' %}">Return to the school portal</a></p>
+</div>
+{% endblock %}

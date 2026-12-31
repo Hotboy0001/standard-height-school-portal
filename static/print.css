@@ -1,20 +1,27 @@
-@page {size:A4 portrait; margin:12mm}
-@page report {size:A4 portrait; margin:12mm}
-@page broadsheet {size:A4 landscape; margin:10mm}
 @media print {
-  .mast, footer, .skip, .print-button, .tool-directory {display:none!important}
-  html, body, main {display:block!important; background:white!important; color:black!important; min-height:0!important}
-  .wrap {width:100%!important; max-width:none!important; padding:0!important; margin:0!important}
-  .report-card {page:report}
-  .broadsheet {page:broadsheet}
-  .table-scroll,.table-frame {overflow:visible!important; max-height:none!important; border:0!important}
-  table {width:100%!important; min-width:0!important; border-collapse:collapse; font-size:9pt}
-  thead {display:table-header-group}
-  th,td {position:static!important; border:1px solid #999; padding:3pt; color:black!important; background:white!important}
-  tr,.signed-block {break-inside:avoid}
-  h1,h2,h3 {break-after:avoid; color:black!important}
-  .report-warning {display:block!important; border:1px solid black; color:black!important; background:white!important}
-  .broadsheet-group + .broadsheet-group {break-before:page}
-  .report-logo {width:55pt; height:55pt}
-  .report-signature {width:95pt; height:40pt}
+  @page school-report { size: A4 portrait; margin: 14mm; }
+  @page school-broadsheet { size: A4 landscape; margin: 12mm; }
+
+  body.portal { display: block; min-height: 0; color: #000; background: #fff; }
+  .portal :is(.mast, footer, .skip, .no-print, .print-button, .flash-message) { display: none !important; }
+  .portal .wrap { width: 100%; padding: 0; margin: 0; }
+  .portal .print-only { display: block !important; }
+  .portal .report-card { page: school-report; }
+  .portal .broadsheet { page: school-broadsheet; }
+  .portal .broadsheet + .broadsheet { break-before: page; }
+  .portal .broadsheet .data-table { font-size: 9pt; }
+  .portal :is(.report-card, .broadsheet) { font: 10pt/1.35 var(--body); }
+  .portal :is(.report-card, .broadsheet) :is(h1, h2, h3) { color: #000; break-after: avoid; }
+  .portal :is(.report-card, .broadsheet) h1 { font-size: 18pt; }
+  .portal .report-card h2 { font-size: 12pt; }
+  .portal :is(.report-card, .broadsheet) p { color: #000; orphans: 3; widows: 3; }
+  .portal .report-signatures { display: block; }
+  .portal .report-signatures section { break-inside: avoid; margin-top: 6mm; }
+  .portal :is(.report-card, .broadsheet) .table-scroll { overflow: visible; max-height: none; border: 0; }
+  .portal :is(.report-card, .broadsheet) table { border-collapse: collapse; }
+  .portal :is(.report-card, .broadsheet) thead { display: table-header-group; }
+  .portal :is(.report-card, .broadsheet) tr { break-inside: avoid; }
+  .portal :is(.report-card, .broadsheet) :is(th, td) { background: #fff; border: .5pt solid #444; position: static; padding: 1.5mm; }
+  .portal .report-signatures section { border-color: #666; }
+  .portal .report-card .notice { background: #fff; color: #000; border-color: #444; }
 }

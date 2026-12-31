@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}{% block content %}
+<div class="wrap article broadsheet"><p class="kicker">Principal review · Draft</p><h1>{{ section }} · {{ term }}</h1>
+<p>Draft broadsheet · Not an approved report</p>
+<div class="actions print-button"><button type="button" class="btn dark" data-print>Print broadsheet</button>
+<a class="link" href="{% url 'review' section.pk term.pk %}">Back to review</a></div>
+{% for group in groups %}<section class="broadsheet-group">
+{% if not forloop.first %}<p>Subject group {{ forloop.counter }}</p>{% endif %}
+<div class="table-scroll"><table><thead><tr><th scope="col">Student</th>
+{% for offering in group.offerings %}<th scope="col">{{ offering.subject }}</th>{% endfor %}
+<th scope="col">Average</th><th scope="col">Position</th></tr></thead><tbody>
+{% for row in group.rows %}<tr><th scope="row">{{ row.student }}</th>
+{% for subject in row.subjects %}<td>{{ subject.total|default_if_none:"Pending" }} · {{ subject.grade }}</td>{% endfor %}
+<td>{{ row.average|default_if_none:"Incomplete" }}</td><td>{{ row.position|default_if_none:"Pending" }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% empty %}<p>No subjects configured.</p>{% endfor %}</div>{% endblock %}

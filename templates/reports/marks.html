@@ -1,12 +1,42 @@
-{% extends "portal/base.html" %}{% block content %}
-<div class="wrap article"><p class="kicker">Teacher workspace · {{ offering.section }} · {{ offering.term }}</p>
-<h1>{{ offering.subject }} gradebook</h1>
-<div class="actions"><a class="btn outline" href="{% url 'import-marks' offering.pk %}">Upload CSV</a>
-<a class="link" href="{% url 'roster' offering.pk %}">Class roster</a></div>
-<p id="gradebook-summary" role="status">{{ students }} students · <strong id="missing-count">{{ missing }}</strong> missing score components saved</p>
-<p class="helptext">Enter whole or half marks. Save each row independently. Use Tab or Alt + arrow keys to move between score fields. A homework-managed Note is read-only.</p>
-<div class="table-frame gradebook" data-table-frame><div class="table-scroll" tabindex="0" aria-label="Scrollable gradebook">
-<table class="data-table" data-gradebook><thead><tr><th scope="col" class="pin">Student / registration</th>
-<th scope="col" class="numeric">Test /30</th><th scope="col" class="numeric">Note /10</th><th scope="col" class="numeric">Exam /60</th><th scope="col">Status</th><th scope="col">Save</th></tr></thead>
-<tbody>{% for row in rows %}{% include "reports/mark_row.html" %}{% empty %}<tr><td colspan="6">No students enrolled. Ask the registrar to check the class assignment.</td></tr>{% endfor %}</tbody>
-</table></div></div></div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}{{ offering.subject }} gradebook · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head">
+    <div>
+      <p class="kicker">{{ offering.section }} · {{ offering.term }}</p>
+      <h1>{{ offering.subject }} gradebook</h1>
+      <p id="gradebook-help">Leave a missing mark blank. Use whole or half marks. Tab moves through fields. Alt + arrow moves between score cells.</p>
+      <p>Save each student’s draft here. The class teacher signs reports before the Principal publishes them.</p>
+    </div>
+    <div class="actions">
+      <a class="btn outline" href="{% url 'roster' offering.pk %}">View roster</a>
+      <a class="btn outline" href="{% url 'import-marks' offering.pk %}">Import CSV</a>
+      <a class="btn outline" href="{% url 'teacher-reports' %}">Report sign-offs</a>
+    </div>
+  </header>
+  {% if rows %}
+    <p id="gradebook-summary" class="task-context" data-gradebook-summary>{{ rows|length }} student{{ rows|length|pluralize }} · {{ missing }} missing score{{ missing|pluralize }}</p>
+    <div class="table-frame">
+      <div class="table-scroll" role="region" aria-label="Gradebook" aria-describedby="gradebook-help" tabindex="0" data-scroll>
+        <table class="data-table gradebook" data-gradebook>
+          <thead>
+            <tr>
+              <th scope="col" class="pinned">Student / Registration</th>
+              <th scope="col">Test / 30</th>
+              <th scope="col">Note / 10</th>
+              <th scope="col">Exam / 60</th>
+              {% if after_publication %}<th scope="col">Correction reason</th>{% endif %}
+              <th scope="col">Status and action</th>
+            </tr>
+          </thead>
+          <tbody>{% for row in rows %}{% include "reports/mark_row.html" %}{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+    <p role="status" data-gradebook-status></p>
+  {% else %}
+    <p class="empty-state">No students are enrolled in {{ offering.section }} for {{ offering.term }}. Ask the registrar to check the class roster.</p>
+  {% endif %}
+</div>
+{% endblock %}

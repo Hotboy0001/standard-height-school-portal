@@ -1,3 +1,9 @@
-{% extends "base.html" %}{% block title %}Page not found · Standard Height{% endblock %}
-{% block content %}<div class="wrap article"><p class="kicker">404</p><h1>Page not found</h1>
-<p>The page may have moved or the address may be incorrect.</p><p><a class="btn outline" href="{% url 'home' %}">Return to school website</a></p></div>{% endblock %}
+{% extends "public/base.html" %}
+{% block title %}Page unavailable · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <h1>Page unavailable</h1>
+  <p>The link may have changed. Return to the portal and open the record again.</p>
+  <p><a class="link" href="{% url 'dashboard' %}">Return to the school portal</a></p>
+</div>
+{% endblock %}

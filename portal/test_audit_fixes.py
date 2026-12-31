@@ -179,13 +179,13 @@ class AuditRegressionTests(TestCase):
         payload = {"test": "0", "note": "8", "exam": "50", "revision": revision}
         response = self.client.post(url, payload, headers={"X-Gradebook-Row": "1"})
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["X-Missing-Count"], "0")
-        self.assertContains(response, 'value="0.0"')
-        self.assertContains(response, "Saved.")
+        self.assertEqual(response["X-Gradebook-Row"], "1")
+        self.assertContains(response, 'data-missing="0"')
+        self.assertContains(response, 'name="test" value="0"')
         self.assertEqual(Score.objects.get(enrollment=self.enrollments[0]).test, 0)
         self.assertEqual(Score.objects.get(enrollment=self.enrollments[1]).test, 25)
         stale = self.client.post(url, payload, headers={"X-Gradebook-Row": "1"})
-        self.assertContains(stale, "This mark changed")
+        self.assertContains(stale, "These marks changed", status_code=409)
 
     def test_native_gradebook_post_and_broadsheet_permissions(self):
         self.client.force_login(self.teacher)

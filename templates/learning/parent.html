@@ -1,8 +1,23 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
-<p class="kicker">Parent portal</p><h1>My children</h1><ul class="task-list">
-{% for child in students %}<li class="task-row"><div><strong>{{ child.get_full_name|default:child.username }}</strong><small>{{ child.username }}</small></div>
-<div class="actions"><a class="link" href="{% url 'parent-child' child.pk %}#published-reports">Reports</a>
-<a class="link" href="{% url 'parent-child' child.pk %}">Profile</a>
-<a class="link" href="{% url 'parent-fees' child.pk %}">Fees</a><a class="link" href="{% url 'parent-attendance' child.pk %}">Attendance</a></div></li>
-{% empty %}<li class="task-row">No verified children are linked. Visit the registrar for help.</li>{% endfor %}</ul>
-<a class="link" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a></div>{% endblock %}
+{% extends "portal/base.html" %}
+{% block title %}My children · Standard Height{% endblock %}
+{% block content %}
+<div class="wrap article">
+  <header class="page-head"><div><h1>My children</h1></div></header>
+  <ul class="task-list">
+    {% for child in students %}
+      <li>
+        <div><a class="link" href="{% url 'parent-child' child.pk %}">{{ child.get_full_name|default:child.username }}</a>
+          <p class="record-id">{{ child.username }}</p></div>
+        <div class="actions">
+          <a class="link" href="{% url 'parent-child' child.pk %}#published-reports">Reports<span class="sr-only"> for {{ child }}</span></a>
+          <a class="link" href="{% url 'parent-fees' child.pk %}">Fees<span class="sr-only"> for {{ child }}</span></a>
+          <a class="link" href="{% url 'parent-attendance' child.pk %}">Attendance<span class="sr-only"> for {{ child }}</span></a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="empty-state">No students are linked to this account. Ask the registrar to verify your guardian link.</li>
+    {% endfor %}
+  </ul>
+  <a class="link" href="{% url 'biodata-dashboard' %}">View biodata and change requests</a>
+</div>
+{% endblock %}

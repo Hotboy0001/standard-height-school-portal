@@ -1,5 +1,6 @@
 import csv
 import io
+import json
 from decimal import Decimal
 
 from django import forms
@@ -8,13 +9,14 @@ from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .grading import HALF_MARKS, save_mark, score_revision
-from .models import Enrollment, Offering, ReportRelease, Role, Score
+from .models import AuditEvent, Enrollment, Homework, Offering, ReportHold, ReportRelease, ReportSnapshot, Role, Score, ScoreChange
 from .reports import calculate, class_data, fingerprint
+from .grading import HALF_MARKS, save_mark, score_revision
 
 
 class MarkForm(forms.Form):
@@ -25,12 +27,12 @@ class MarkForm(forms.Form):
     revision = forms.CharField(widget=forms.HiddenInput, required=False)
 
     def clean(self):
-        cleaned = super().clean()
-        for key in ("test", "note", "exam"):
-            value = cleaned.get(key)
+        values = super().clean()
+        for name in ("test", "note", "exam"):
+            value = values.get(name)
             if value is not None and value not in HALF_MARKS:
-                self.add_error(key, "Use whole or half marks.")
-        return cleaned
+                self.add_error(name, "Use a whole or half mark.")
+        return values
 
 
 def assigned(request, pk):
@@ -39,106 +41,113 @@ def assigned(request, pk):
     return get_object_or_404(Offering, pk=pk, teachers=request.user, term__current=True)
 
 
-def gradebook_form(enrollment, offering, score=None, data=None, inline=False, policy=None):
-    from .models import Homework
+def mark_form(enrollment, score, data=None, *, offering, correction=False, homework=False):
     initial = {key: getattr(score, key) for key in ("test", "note", "exam")} if score else {}
     initial["revision"] = score_revision(score, enrollment.pk, offering.pk)
     form = MarkForm(data, initial=initial, auto_id=f"mark-{enrollment.pk}-%s")
-    released, homework = policy if policy is not None else (
-        ReportRelease.objects.filter(section=offering.section, term=offering.term).exists(),
-        Homework.objects.filter(offering=offering).exists())
-    form.fields["reason"].required = released
+    form.fields["reason"].required = correction
     if homework:
         form.fields["note"].disabled = True
-    for key, maximum in (("test", 30), ("note", 10), ("exam", 60)):
-        form.fields[key].widget = forms.NumberInput(attrs={"min": 0, "max": maximum, "step": "0.5",
-            **({"form": f"mark-form-{enrollment.pk}"} if inline else {}), "aria-label": f"{enrollment.student} {key}"})
-    if inline:
-        for key in ("reason", "revision"):
-            form.fields[key].widget.attrs["form"] = f"mark-form-{enrollment.pk}"
+        form.fields["note"].help_text = "Confirm this mark in Homework."
     return form
 
 
-def gradebook_row(enrollment, offering, score, published=None, form=None, policy=None):
-    missing = sum(not score or getattr(score, key) is None for key in ("test", "note", "exam"))
-    state = ("Missing" if missing else "Published" if published and score and score.updated <= published
-             else "Draft")
-    return {"enrollment": enrollment, "score": score, "form": form or gradebook_form(enrollment, offering, score, inline=True, policy=policy),
-            "state": state, "missing": missing, "offering": offering}
+def grade_row(enrollment, score, form, latest_publication):
+    # Missing counts describe saved marks, including when an attempted edit fails.
+    missing = sum(score is None or getattr(score, key) is None for key in ("test", "note", "exam"))
+    for name in ("test", "note", "exam", "reason"):
+        field = form[name]
+        attrs = field.field.widget.attrs
+        attrs["form"] = f"save-{enrollment.pk}"
+        if name != "reason":
+            attrs["data-score"] = ""
+            attrs["inputmode"] = "decimal"
+            attrs["aria-describedby"] = " ".join(filter(None, (
+                field.aria_describedby, f"{field.id_for_label}-hint",
+            )))
+    return {"enrollment": enrollment, "form": form, "missing": missing,
+            "published": bool(score and latest_publication and score.updated <= latest_publication)}
 
 
-def gradebook_counts(offering):
-    students = Enrollment.objects.filter(section=offering.section, term=offering.term).count()
-    from django.db.models import Count
-    counts = Score.objects.filter(offering=offering, enrollment__section=offering.section,
-        enrollment__term=offering.term).aggregate(test=Count("test"), note=Count("note"), exam=Count("exam"))
-    return {"students": students, "missing": students * 3 - sum(counts.values())}
+def section_releases(offering):
+    return ReportRelease.objects.filter(section_id=offering.section_id, term_id=offering.term_id)
+
+
+def student_publications(offering):
+    return ReportSnapshot.objects.filter(release__in=section_releases(offering)).values_list(
+        "student_id", "release__published").order_by("release__version")
 
 
 @never_cache
 @login_required
 def marks(request, pk):
     offering = assigned(request, pk)
-    students, _, scores = class_data(offering.section, offering.term)
-    from .models import ReportSnapshot
-    published = {}
-    for student_id, timestamp in ReportSnapshot.objects.filter(release__section=offering.section,
-            release__term=offering.term).order_by("release__published").values_list("student_id", "release__published"):
-        published[student_id] = timestamp
-    from .models import Homework
-    policy = (ReportRelease.objects.filter(section=offering.section, term=offering.term).exists(),
-              Homework.objects.filter(offering=offering).exists())
-    rows = [gradebook_row(e, offering, scores.get((e.pk, offering.pk)), published.get(e.student_id), policy=policy)
-            for e in students]
-    return render(request, "reports/marks.html", {"offering": offering, "rows": rows, **gradebook_counts(offering)})
+    students = Enrollment.objects.filter(section=offering.section, term=offering.term).select_related(
+        "student").order_by("student__last_name", "student__first_name", "pk")
+    scores = {score.enrollment_id: score for score in Score.objects.filter(
+        offering=offering, enrollment__in=students)}
+    publications = dict(student_publications(offering))
+    after_publication = bool(publications) or section_releases(offering).exists()
+    homework = Homework.objects.filter(offering=offering).exists()
+    rows = []
+    for enrollment in students:
+        score = scores.get(enrollment.pk)
+        form = mark_form(enrollment, score, offering=offering, correction=after_publication, homework=homework)
+        rows.append(grade_row(enrollment, score, form, publications.get(enrollment.student_id)))
+    return render(request, "reports/marks.html", {"offering": offering, "rows": rows,
+        "after_publication": after_publication, "missing": sum(row["missing"] for row in rows)})
 
 
 @never_cache
 @login_required
 def edit_mark(request, pk, student_pk):
     offering = assigned(request, pk)
-    enrollment = get_object_or_404(Enrollment, pk=student_pk, section=offering.section, term=offering.term)
-    score = Score.objects.filter(enrollment=enrollment, offering=offering).first()
-    form = gradebook_form(enrollment, offering, score, request.POST if request.method == "POST" else None,
-                          inline=request.headers.get("X-Gradebook-Row") == "1")
-    form.fields["revision"].required = False
-    if request.method == "POST":
-        if ReportRelease.objects.filter(section=offering.section, term=offering.term).exists():
-            form.fields["reason"].required = True
-        if form.is_valid():
-            try:
-                with transaction.atomic():
-                    Enrollment.objects.select_for_update().get(pk=enrollment.pk)
-                    current = Score.objects.filter(enrollment=enrollment, offering=offering).first()
-                    if form.cleaned_data["revision"] != score_revision(current, enrollment.pk, offering.pk):
-                        form.add_error(None, "This mark changed. Reload the form before saving.")
-                        if request.headers.get("X-Gradebook-Row") == "1":
-                            return row_response(request, enrollment, offering, current, form, error=True)
-                        return render(request, "reports/form.html", {"title": "Edit mark", "form": form, "back": "marks", "pk": pk}, status=409)
-                    if ReportRelease.objects.filter(section=offering.section, term=offering.term).exists() and not form.cleaned_data["reason"]:
-                        raise ValidationError("A correction reason is required.")
-                    save_mark(request.user, enrollment, offering, form.cleaned_data)
-                if request.headers.get("X-Gradebook-Row") == "1":
-                    return row_response(request, enrollment, offering, Score.objects.get(enrollment=enrollment, offering=offering), saved=True)
-                messages.success(request, "Mark saved to the draft.")
-                return redirect("marks", pk=pk)
-            except ValidationError as exc:
-                form.add_error(None, exc)
-        if request.headers.get("X-Gradebook-Row") == "1":
-            return row_response(request, enrollment, offering, score, form, error=True)
+    enrollment = get_object_or_404(Enrollment.objects.select_related("student"), pk=student_pk,
+                                   section=offering.section, term=offering.term)
+    fragment = request.method == "POST" and request.headers.get("X-Gradebook-Row") == "1"
+    status = 200
+    reload = False
+    with transaction.atomic():
+        Enrollment.objects.select_for_update().get(pk=enrollment.pk)
+        score = Score.objects.filter(enrollment=enrollment, offering=offering).first()
+        correction = section_releases(offering).exists()
+        homework = Homework.objects.filter(offering=offering).exists()
+        form = mark_form(enrollment, score, request.POST if request.method == "POST" else None,
+                         offering=offering, correction=correction, homework=homework)
+        if request.method == "POST":
+            if fragment and correction and "reason" not in request.POST:
+                form.add_error(None, "Reports were published. Reload before entering a correction.")
+                status = 409
+                reload = True
+            elif form.is_valid():
+                revision = form.cleaned_data["revision"]
+                current = score_revision(score, enrollment.pk, offering.pk)
+                if revision != current:
+                    form.add_error(None, "These marks changed. Reload before saving.")
+                    status = 409
+                    reload = True
+                else:
+                    try:
+                        score = save_mark(request.user, enrollment, offering, form.cleaned_data)
+                    except ValidationError as error:
+                        form.add_error(None, error)
+                    else:
+                        if not fragment:
+                            messages.success(request, "Mark saved to the draft.")
+                            return redirect("marks", pk=pk)
+                        form = mark_form(enrollment, score, offering=offering, correction=correction, homework=homework)
+            if fragment and form.errors and status == 200:
+                status = 422
+        if fragment:
+            publication = student_publications(offering).filter(student_id=enrollment.student_id).last()
+            row = grade_row(enrollment, score, form, publication[1] if publication else None)
+    if fragment:
+        response = render(request, "reports/mark_row.html", {"offering": offering, "row": row,
+            "after_publication": "reason" in request.POST, "reload": reload}, status=status)
+        response["X-Gradebook-Row"] = "1"
+        return response
     return render(request, "reports/form.html", {"title": f"Edit {enrollment.student} · {offering.subject}",
-                                                  "form": form, "back": "marks", "pk": pk})
-
-
-def row_response(request, enrollment, offering, score, form=None, error=False, saved=False):
-    from .models import ReportSnapshot
-    published = ReportSnapshot.objects.filter(student=enrollment.student, release__section=offering.section,
-        release__term=offering.term).order_by("-release__published").values_list("release__published", flat=True).first()
-    row = gradebook_row(enrollment, offering, score, published, form)
-    response = render(request, "reports/mark_row.html", {"row": row, "offering": offering, "row_error": error, "saved": saved})
-    counts = gradebook_counts(offering)
-    response["X-Missing-Count"] = str(counts["missing"])
-    return response
+        "form": form, "back": "marks", "pk": pk, "offering": offering, "enrollment": enrollment}, status=status)
 
 
 def review_scope(request, section_pk, term_pk):
@@ -153,7 +162,20 @@ def review_scope(request, section_pk, term_pk):
 def review(request, section_pk, term_pk):
     section, term = review_scope(request, section_pk, term_pk)
     from .presentation_views import review_context
-    return render(request, "reports/review.html", review_context(request.user, section, term))
+    context = review_context(request.user, section, term)
+    rows = context["rows"]
+    if rows:
+        subjects = rows[0]["result"]["subjects"]
+        columns_per_sheet = 8
+        context["broadsheets"] = [
+            {"subjects": subjects[start:start + columns_per_sheet],
+             "rows": [{"enrollment": row["enrollment"], "average": row["result"]["average"],
+                       "position": row["result"]["position"],
+                       "marks": row["result"]["subjects"][start:start + columns_per_sheet]}
+                      for row in rows]}
+            for start in range(0, len(subjects) or 1, columns_per_sheet)
+        ]
+    return render(request, "reports/review.html", context)
 
 
 @never_cache
@@ -164,12 +186,11 @@ def broadsheet(request, section_pk, term_pk):
     results = calculate(data)
     groups = []
     for start in range(0, len(data[1]), 8):
-        offerings = data[1][start:start+8]
-        groups.append({"offerings": offerings, "rows": [
+        groups.append({"offerings": data[1][start:start+8], "rows": [
             {"student": e.student, "subjects": results[e.pk]["subjects"][start:start+8],
              "average": results[e.pk]["average"], "position": results[e.pk]["position"]}
             for e in data[0]]})
-    return render(request, "reports/broadsheet.html", {"section": section, "term": term, "groups": groups})
+    return render(request, "reports/broadsheet_page.html", {"section": section, "term": term, "groups": groups})
 
 
 @never_cache
@@ -230,7 +251,7 @@ def imports(request, pk):
             rows = []
             for line, row in enumerate(reader, 2):
                 if any(value is None for value in row.values()):
-                    raise ValidationError(f"Row {line}: missing columns. Use explicit blank cells.")
+                    raise ValidationError(f"Row {line}: missing columns.")
                 if line > 502 or row.get("registration") not in lookup or row["registration"] in seen or None in row:
                     raise ValidationError(f"Row {line}: unknown or duplicate registration, extra columns or too many rows.")
                 seen.add(row["registration"])

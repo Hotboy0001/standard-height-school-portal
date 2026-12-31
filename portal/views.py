@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.contrib.auth.forms import SetPasswordForm
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
@@ -12,7 +12,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .forms import CodeForm
+from .forms import CodeForm, PortalSignInForm, SIGNIN_ROLE_HINTS
 from .models import AccessCode, Account, AuditEvent, Enrollment, Offering, Role
 from .security import allow_attempt, digest, issue_code, recovery_targets, login_allowed, login_failed, login_succeeded
 
@@ -25,17 +25,22 @@ def public(request, page="home"):
 def signin(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
-    form.fields["username"].label = "Registration number or school username"
-    if request.method == "POST":
-        if not login_allowed(request, request.POST.get("username", "")):
-            return HttpResponse("Too many attempts. Please try again in ten minutes.", status=429)
+    data = request.POST if request.method == "POST" else None
+    selected = data.get("role_hint") if data is not None else None
+    context = {"role_hints": SIGNIN_ROLE_HINTS,
+               "role_hint": selected if selected in SIGNIN_ROLE_HINTS else "student"}
+    if data is not None and not login_allowed(request, data.get("username", "")):
+        context.update(form=PortalSignInForm(request, initial={"username": data.get("username", "")[:150]}),
+                       rate_limited=True)
+        return render(request, "auth/signin.html", context, status=429)
+    form = PortalSignInForm(request, data=data)
+    if data is not None:
         if form.is_valid():
-            login_succeeded(request, request.POST.get("username", ""))
+            login_succeeded(request, data.get("username", ""))
             login(request, form.get_user())
             return redirect("dashboard")
-        login_failed(request, request.POST.get("username", ""))
-    return render(request, "auth/signin.html", {"form": form})
+        login_failed(request, data.get("username", ""))
+    return render(request, "auth/signin.html", {**context, "form": form})
 
 
 @require_POST
@@ -78,7 +83,7 @@ def dashboard(request):
     user = request.user
     if user.role == Role.GUARDIAN:
         return redirect("parent-dashboard")
-    if user.role == Role.FINANCE:
+    if user.role == Role.FINANCE and not user.is_superuser:
         return redirect("finance")
     context = {"student": user.role == Role.STUDENT, "teacher": user.role == Role.TEACHER and not user.is_superuser,
                "manager": user.is_superuser or user.role in [Role.REGISTRAR, Role.ADMIN],
@@ -106,7 +111,7 @@ def dashboard(request):
         for offering in offerings:
             offering.student_count = counts.get((offering.section_id, offering.term_id), 0)
             row = scores.get(offering.pk, {})
-            offering.missing_count = 3 * offering.student_count - sum(row.get(k, 0) for k in ("test", "note", "exam"))
+            offering.missing_components = 3 * offering.student_count - sum(row.get(k, 0) for k in ("test", "note", "exam"))
         context["offerings"] = offerings
     if user.role == Role.PRINCIPAL:
         from .models import Section, Term

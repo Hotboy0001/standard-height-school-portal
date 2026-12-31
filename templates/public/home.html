@@ -1,11 +1,21 @@
-{% extends "public/base.html" %}{% block content %}<div class="wrap">
-<section class="hero"><p class="kicker">Standard Height International Schools</p>
-<h1>Standard Height International Schools</h1>
-<p class="lead">Explore our school, apply for admission or access your school portal.</p>
-<div class="actions"><a class="btn dark" href="{% url 'admission-apply' %}">Apply for admission</a>
-<a class="btn outline" href="{% url 'dashboard' %}">School portal</a></div></section>
-<section class="explore"><h2>School directory</h2><ul class="ruled-list">
-<li class="task-row"><strong>About the school</strong><a class="link" href="{% url 'about' %}">Read about the school</a></li>
-<li class="task-row"><strong>Admissions</strong><a class="link" href="{% url 'admissions' %}">Admissions information</a></li>
-<li class="task-row"><strong>Contact</strong><a class="link" href="{% url 'contact' %}">Contact the school</a></li>
-</ul></section></div>{% endblock %}
+{% extends "public/base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="school-intro">
+    <h1>Standard Height<br>International Schools</h1>
+    <p>Admissions, school information and access to the student portal.</p>
+    <div class="actions">
+      <a class="btn dark" href="{% url 'admissions' %}">Admissions information</a>
+      <a class="link" href="{% url 'dashboard' %}">Open school portal</a>
+    </div>
+  </section>
+  <section class="explore" aria-labelledby="school-directory">
+    <h2 id="school-directory">School information</h2>
+    <ul class="public-directory">
+      <li><a class="link" href="{% url 'about' %}">About the school</a></li>
+      <li><a class="link" href="{% url 'public-calendar' %}">School calendar</a></li>
+      <li><a class="link" href="{% url 'contact' %}">Contact the school</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
