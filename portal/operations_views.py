@@ -86,7 +86,14 @@ def finance(request):
         except ValidationError as error:
             form.add_error(None, error)
     holds = ReportHold.objects.filter(released__isnull=True).select_related("student", "term")
-    entries = FeeEntry.objects.select_related("student", "term").order_by("-created")[:100]
+    from django.db.models import Prefetch
+    from .models import FeeReceipt
+    entries = list(FeeEntry.objects.select_related("student", "term").prefetch_related(
+        Prefetch("receipts", queryset=FeeReceipt.objects.filter(voided__isnull=True).only("pk", "number", "payment_id"),
+                 to_attr="active_receipts")).order_by("-created")[:100])
+    for entry in entries:
+        entry.amount_display = naira(entry.amount)
+        entry.receipt = entry.active_receipts[0] if entry.active_receipts else None
     totals = {row["kind"]: row["total"] for row in FeeEntry.objects.values("kind").annotate(total=Sum("amount"))}
     outstanding = totals.get("charge", 0) - totals.get("payment", 0) + totals.get("adjustment", 0)
     return render(request, "operations/finance.html", {"form": form, "holds": holds, "entries": entries,

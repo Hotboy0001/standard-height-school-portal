@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from .models import (Account, AuditEvent, ClassTeacher, Enrollment, ReportBranding, ReportRelease, ReportSignature,
                      ReportSignoff, Role, Section, Term)
 from .presentation import (image_bytes, publish_signed, review_digest, sign_teacher, teacher_for, valid_signoff)
-from .report_access import authorized_snapshot, staff_can_view
+from .report_access import authorized_snapshot
 from .reports import calculate, class_data, fingerprint
 from .remarks import subject_requirements
 
@@ -203,15 +203,19 @@ def publish(request, section_pk, term_pk):
 def staff_reports(request):
     if request.user.role not in (Role.PRINCIPAL, Role.ACADEMIC, Role.TEACHER):
         raise PermissionDenied
-    releases = [r for r in ReportRelease.objects.select_related("section", "term").order_by("-published")
-                if staff_can_view(request.user, r)]
+    from django.db.models import Exists, OuterRef
     from .models import ReportSnapshot
-    rows = []
-    for release in releases:
-        for snap in ReportSnapshot.objects.filter(release=release).select_related("student"):
-            from .presentation import latest_snapshot
-            if latest_snapshot(release, snap.student_id):
-                rows.append({"release": release, "student": snap.student})
+    newer = ReportSnapshot.objects.filter(student_id=OuterRef("student_id"),
+        release__section_id=OuterRef("release__section_id"),
+        release__term_id=OuterRef("release__term_id"),
+        release__version__gt=OuterRef("release__version"))
+    snapshots = ReportSnapshot.objects.select_related("student", "release__section", "release__term").filter(
+        ~Exists(newer))
+    if request.user.role == Role.TEACHER:
+        assignments = ClassTeacher.objects.filter(teacher=request.user, section_id=OuterRef("release__section_id"),
+                                                  term_id=OuterRef("release__term_id"))
+        snapshots = snapshots.filter(Exists(assignments))
+    rows = [{"release": snap.release, "student": snap.student} for snap in snapshots.order_by("-release__published")]
     return render(request, "presentation/staff.html", {"rows": rows})
 
 

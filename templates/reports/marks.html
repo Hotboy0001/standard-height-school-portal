@@ -1,7 +1,12 @@
 {% extends "portal/base.html" %}{% block content %}
-<div class="wrap article"><p class="kicker">Teacher workspace</p><h1>{{ offering.subject }} <em>marks.</em></h1>
-<p>{{ offering.section }} · {{ offering.term }}</p>
-<p><a class="btn dark" href="{% url 'import-marks' offering.pk %}">Upload CSV</a></p>
-<table><thead><tr><th>Student</th><th>Test /30</th><th>Note /10</th><th>Exam /60</th><th>Action</th></tr></thead>
-<tbody>{% for student, score in rows %}<tr><td>{{ student.student }}</td><td>{{ score.test|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.note|default_if_none:"Pending"|default:"Pending" }}</td><td>{{ score.exam|default_if_none:"Pending"|default:"Pending" }}</td><td><a class="link" href="{% url 'edit-mark' offering.pk student.pk %}">Edit</a></td></tr>{% endfor %}</tbody></table></div>
-{% endblock %}
+<div class="wrap article"><p class="kicker">Teacher workspace · {{ offering.section }} · {{ offering.term }}</p>
+<h1>{{ offering.subject }} gradebook</h1>
+<div class="actions"><a class="btn outline" href="{% url 'import-marks' offering.pk %}">Upload CSV</a>
+<a class="link" href="{% url 'roster' offering.pk %}">Class roster</a></div>
+<p id="gradebook-summary" role="status">{{ students }} students · <strong id="missing-count">{{ missing }}</strong> missing score components saved</p>
+<p class="helptext">Enter whole or half marks. Save each row independently. Use Tab or Alt + arrow keys to move between score fields. A homework-managed Note is read-only.</p>
+<div class="table-frame gradebook" data-table-frame><div class="table-scroll" tabindex="0" aria-label="Scrollable gradebook">
+<table class="data-table" data-gradebook><thead><tr><th scope="col" class="pin">Student / registration</th>
+<th scope="col" class="numeric">Test /30</th><th scope="col" class="numeric">Note /10</th><th scope="col" class="numeric">Exam /60</th><th scope="col">Status</th><th scope="col">Save</th></tr></thead>
+<tbody>{% for row in rows %}{% include "reports/mark_row.html" %}{% empty %}<tr><td colspan="6">No students enrolled. Ask the registrar to check the class assignment.</td></tr>{% endfor %}</tbody>
+</table></div></div></div>{% endblock %}

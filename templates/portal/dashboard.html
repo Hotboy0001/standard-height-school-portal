@@ -1,7 +1,38 @@
-{% extends "portal/base.html" %}{% block title %}Dashboard · Standard Height{% endblock %}{% block content %}<div class="wrap article"><p class="kicker"><span></span> {% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display }}{% endif %} portal</p><h1>Hello, <em>{{ user.first_name|default:user.username }}.</em></h1>
-{% if review_term %}<h2>Principal review</h2>
-{% for section in review_sections %}<p><a class="link" href="{% url 'review' section.pk review_term.pk %}">{{ section }} · Review reports</a></p>{% endfor %}{% endif %}
-{% if reports %}<h2>Published reports</h2>{% for release in reports %}<p>{% if release.held %}{{ release.term }} · Report on hold · <a class="link" href="{% url 'my-fees' %}">View fees</a>{% else %}<a class="link" href="{% url 'report' release.pk %}">{{ release.term }} · Version {{ release.version }}</a>{% endif %}</p>{% endfor %}{% endif %}
-{% include "operations/links.html" %}{% if student %}<section class="prose-panel"><h2>My enrollment</h2><p>{{ user.username }}</p>{% if enrollment %}<p><strong>{{ enrollment.section }}</strong> · {{ enrollment.term }}</p><h3>My subjects</h3><ul>{% for item in offerings %}<li>{{ item.subject }}</li>{% empty %}<li>No subjects assigned yet.</li>{% endfor %}</ul>{% else %}<p>No current enrollment. Contact the registrar.</p>{% endif %}</section>{% endif %}
-{% if teacher %}<h2>My class rosters</h2><div class="cards">{% for item in offerings %}{% url 'roster' item.pk as path %}{% include "partials/card.html" with url=path title=item.subject.name summary=item.section symbol="▤" %}{% empty %}<p>No teaching assignments for the current term.</p>{% endfor %}</div>{% endif %}
-{% if manager %}<h2>Staff workspace</h2><div class="cards">{% if registrar %}{% include "partials/card.html" with url="/admin/" title="School setup" summary="Register accounts and manage academic assignments." symbol="▤" %}{% include "partials/card.html" with url="/portal/recovery/" title="Account access" summary="Issue an activation or recovery code." symbol="◎" %}{% endif %}{% if user.is_superuser %}{% include "partials/card.html" with url="/portal/roles/" title="Staff permissions" summary="Grant or revoke administrative access." symbol="◇" %}{% elif not registrar %}<p>Your school administrator account is active.</p>{% endif %}</div>{% endif %}</div>{% endblock %}
+{% extends "portal/base.html" %}{% block title %}Dashboard · Standard Height{% endblock %}
+{% load admission_tags %}{% block content %}{% admissions_workspace user as show_admissions %}<div class="wrap article">
+<p class="kicker">{% if user.is_superuser %}Super Admin{% else %}{{ user.get_role_display }}{% endif %} portal</p>
+<h1>School dashboard</h1>
+{% if student %}
+<h2>My schoolwork</h2><ul class="task-list">
+<li class="task-row"><strong>Published reports</strong><span>{{ reports|length }} reports</span></li>
+{% for release in reports %}<li class="task-row"><span>{{ release.term }} · Version {{ release.version }}</span>
+{% if release.held %}<a class="link" href="{% url 'my-fees' %}">On hold · View fees</a>{% else %}<a class="link" href="{% url 'report' release.pk %}">View report</a>{% endif %}</li>{% endfor %}
+<li class="task-row"><strong>Homework and assignments</strong><a class="link" href="{% url 'homework-index' %}">View homework</a></li>
+<li class="task-row"><strong>Fees</strong><span>{% if fee_deadline %}Due {{ fee_deadline }} · {% endif %}<a class="link" href="{% url 'my-fees' %}">View fee account</a></span></li>
+</ul>
+{% if enrollment %}<h2>My enrollment</h2><p>{{ enrollment.section }} · {{ enrollment.term }} · {{ user.username }}</p>
+<ul>{% for item in offerings %}<li>{{ item.subject }}</li>{% empty %}<li>No subjects assigned yet.</li>{% endfor %}</ul>{% else %}<p>No current enrollment. Contact the registrar.</p>{% endif %}
+{% elif teacher %}
+<h2>Teaching assignments</h2><ul class="task-list">
+{% for item in offerings %}<li class="task-row"><div><strong>{{ item.subject }} · {{ item.section }}</strong>
+<small>{{ item.student_count }} students · {{ item.missing_count }} missing score components</small></div>
+<div class="actions"><a class="btn dark" href="{% url 'marks' item.pk %}">Gradebook</a><a class="link" href="{% url 'roster' item.pk %}">Roster</a></div></li>
+{% empty %}<li class="task-row">No teaching assignments for the current term.</li>{% endfor %}</ul>
+{% elif review_term %}
+<h2>Principal report review · {{ review_term }}</h2><ul class="task-list">{% for section in review_sections %}
+<li class="task-row"><strong>{{ section }}</strong><a class="link" href="{% url 'review' section.pk review_term.pk %}">Review reports</a></li>
+{% empty %}<li>No classes configured.</li>{% endfor %}</ul>
+{% elif registrar or manager %}
+<h2>Registrar and administration</h2><ul class="task-list">
+{% if show_admissions %}<li class="task-row"><strong>Admissions applications</strong><a class="link" href="{% url 'admission-queue' %}">Open admissions</a></li>{% endif %}
+{% if registrar %}<li class="task-row"><strong>School setup</strong><a class="link" href="/admin/">Manage accounts and classes</a></li>
+<li class="task-row"><strong>Account access</strong><a class="link" href="{% url 'recovery' %}">Issue recovery code</a></li>{% endif %}
+{% if user.is_superuser %}<li class="task-row"><strong>Staff permissions</strong><a class="link" href="{% url 'roles' %}">Manage roles</a></li>{% endif %}</ul>
+{% elif user.role == "academic" %}
+<h2>Academic administration</h2><ul class="task-list"><li class="task-row"><strong>Attendance</strong><a class="link" href="{% url 'student-attendance' %}">Review attendance</a></li>
+<li class="task-row"><strong>Timetables and syllabuses</strong><a class="link" href="{% url 'academics' %}">Manage academics</a></li>
+<li class="task-row"><strong>Published reports</strong><a class="link" href="{% url 'staff-reports' %}">View reports</a></li></ul>
+{% elif user.role == "operations" %}
+<h2>Daily operations</h2><ul class="task-list"><li class="task-row"><strong>Teacher arrivals</strong><a class="link" href="{% url 'attendance' %}">View check-ins</a></li></ul>
+{% endif %}
+{% include "operations/links.html" %}</div>{% endblock %}

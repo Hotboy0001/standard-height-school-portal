@@ -1,2 +1,7 @@
-<table><thead><tr><th>Subject</th><th>Test</th><th>Note</th><th>Exam</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead>
-<tbody>{% for subject in result.subjects %}<tr><td>{{ subject.subject }}</td><td>{{ subject.test|default_if_none:"Pending" }}</td><td>{{ subject.note|default_if_none:"Pending" }}</td><td>{{ subject.exam|default_if_none:"Pending" }}</td><td>{{ subject.total|default_if_none:"Pending" }}</td><td>{{ subject.grade }}</td><td>{{ subject.position|default:"Pending" }}</td></tr>{% endfor %}</tbody></table>
+<table class="data-table"><thead><tr><th scope="col">Subject</th><th scope="col" class="numeric">Test</th>
+<th scope="col" class="numeric">Note</th><th scope="col" class="numeric">Exam</th><th scope="col" class="numeric">Total</th>
+<th scope="col">Grade</th><th scope="col" class="numeric">Position</th></tr></thead>
+<tbody>{% for subject in result.subjects %}<tr><th scope="row">{{ subject.subject }}</th>
+<td class="numeric">{{ subject.test|default_if_none:"Pending" }}</td><td class="numeric">{{ subject.note|default_if_none:"Pending" }}</td>
+<td class="numeric">{{ subject.exam|default_if_none:"Pending" }}</td><td class="numeric">{{ subject.total|default_if_none:"Pending" }}</td>
+<td>{{ subject.grade }}</td><td class="numeric">{{ subject.position|default_if_none:"Pending" }}</td></tr>{% endfor %}</tbody></table>

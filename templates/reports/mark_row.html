@@ -1,0 +1,15 @@
+<tr id="mark-row-{{ row.enrollment.pk }}" data-grade-row>
+<th scope="row" class="pin">{{ row.enrollment.student }}<small class="block">{{ row.enrollment.student.username }}</small></th>
+<td class="numeric">{% include "partials/score_input.html" with field=row.form.test %}</td>
+<td class="numeric">{% include "partials/score_input.html" with field=row.form.note %}{% if row.form.note.field.disabled %}<small>Homework managed</small>{% endif %}</td>
+<td class="numeric">{% include "partials/score_input.html" with field=row.form.exam %}</td>
+<td>{% include "partials/status_badge.html" with status=row.state %}</td>
+<td class="row-actions"><form id="mark-form-{{ row.enrollment.pk }}" method="post" action="{% url 'edit-mark' offering.pk row.enrollment.pk %}" data-mark-form>
+{% csrf_token %}{{ row.form.revision }}
+{{ row.form.non_field_errors }}
+{% if row.form.reason.field.required or row.form.reason.errors %}<label for="{{ row.form.reason.id_for_label }}">Correction reason</label>{{ row.form.reason }}{{ row.form.reason.errors }}
+{% else %}<details><summary>Reason</summary><label for="{{ row.form.reason.id_for_label }}">Reason</label>{{ row.form.reason }}</details>{% endif %}
+<button class="btn dark" type="submit" aria-label="Save marks for {{ row.enrollment.student }}">Save</button>
+<span data-row-status role="status">{% if row_error %}Check this row before saving.{% elif saved %}Saved.{% endif %}</span>
+{% if row_error %}<a class="link" href="{% url 'edit-mark' offering.pk row.enrollment.pk %}">Open editor</a>{% endif %}
+</form></td></tr>

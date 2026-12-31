@@ -1,3 +1,8 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Parent portal</p><h1>My children</h1>
-<p><a class="btn outline" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a></p>
-<div class="cards">{% for child in students %}{% url 'parent-child' child.pk as child_url %}{% include "partials/card.html" with url=child_url title=child.get_full_name summary=child.username symbol="◎" %}{% empty %}<p>No verified children are linked. Visit the registrar for help.</p>{% endfor %}</div></div>{% endblock %}
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
+<p class="kicker">Parent portal</p><h1>My children</h1><ul class="task-list">
+{% for child in students %}<li class="task-row"><div><strong>{{ child.get_full_name|default:child.username }}</strong><small>{{ child.username }}</small></div>
+<div class="actions"><a class="link" href="{% url 'parent-child' child.pk %}#published-reports">Reports</a>
+<a class="link" href="{% url 'parent-child' child.pk %}">Profile</a>
+<a class="link" href="{% url 'parent-fees' child.pk %}">Fees</a><a class="link" href="{% url 'parent-attendance' child.pk %}">Attendance</a></div></li>
+{% empty %}<li class="task-row">No verified children are linked. Visit the registrar for help.</li>{% endfor %}</ul>
+<a class="link" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a></div>{% endblock %}

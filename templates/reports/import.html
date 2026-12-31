@@ -1,8 +1,9 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Import <em>marks.</em></h1>
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><h1>Import marks</h1>
 <p>{{ offering }} · CSV header must be registration,test,note,exam,reason. Leave missing marks blank.</p>
 {% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}
-{% if token %}<h2>Preview</h2><table><thead><tr><th>Registration</th><th>Test</th><th>Note</th><th>Exam</th><th>Reason</th></tr></thead>
-<tbody>{% for row in preview %}<tr><td>{{ row.registration }}</td><td>{{ row.test }}</td><td>{{ row.note }}</td><td>{{ row.exam }}</td><td>{{ row.reason }}</td></tr>{% endfor %}</tbody></table>
-<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn dark">Confirm import</button></form>
-{% else %}<form method="post" enctype="multipart/form-data" class="form-stack">{% csrf_token %}<label>CSV file, up to 64 KB<input type="file" name="file" accept=".csv,text/csv" required></label><button class="btn dark">Preview upload</button></form>{% endif %}
+{% if token %}<h2>Preview · {{ preview|length }} rows</h2><div class="table-frame"><div class="table-scroll" tabindex="0" aria-label="CSV preview"><table class="data-table">
+<thead><tr><th scope="col">Registration</th><th scope="col">Test</th><th scope="col">Note</th><th scope="col">Exam</th><th scope="col">Reason</th></tr></thead>
+<tbody>{% for row in preview %}<tr><th scope="row">{{ row.registration }}</th><td>{{ row.test }}</td><td>{{ row.note }}</td><td>{{ row.exam }}</td><td>{{ row.reason }}</td></tr>{% empty %}<tr><td colspan="5">No marks have been saved yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}"><button class="btn dark">Save draft import</button></form>
+{% else %}<form method="post" enctype="multipart/form-data" class="form-stack">{% csrf_token %}<label for="csv-file">CSV file, up to 64 KB</label><input id="csv-file" type="file" name="file" accept=".csv,text/csv" required><button class="btn dark">Preview upload</button></form>{% endif %}
 <a class="link" href="{% url 'marks' offering.pk %}">Back to marks</a></div>{% endblock %}

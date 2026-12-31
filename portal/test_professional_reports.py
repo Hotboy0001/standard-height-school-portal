@@ -111,7 +111,9 @@ class ProfessionalReportTests(TestCase):
         with self.assertRaises(ValidationError):
             sign_teacher(self.teacher, self.enrollments[0], "Updated", fingerprint(class_data(self.section, self.term)))
         prepare_signed(self.section, self.term, self.teacher, self.principal)
-        newer = publish_signed(self.principal, self.section, self.term, self.token(), [self.enrollments[0].pk])
+        with self.assertRaises(ValidationError):
+            publish_signed(self.principal, self.section, self.term, self.token(), [self.enrollments[0].pk])
+        newer = publish_signed(self.principal, self.section, self.term, self.token())
         snapshot.refresh_from_db()
         self.assertEqual(snapshot.content, original)
         self.assertGreater(newer.version, release.version)

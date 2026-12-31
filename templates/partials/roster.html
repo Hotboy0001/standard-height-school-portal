@@ -1,1 +1,7 @@
-<section id="roster-results" aria-live="polite"><table><caption>Matching students ({{ rows|length }})</caption><thead><tr><th scope="col">Student</th><th scope="col">Registration number</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.student }}</td><td>{{ row.student.username }}</td></tr>{% empty %}<tr><td colspan="2">No matching students.</td></tr>{% endfor %}</tbody></table></section>
+<section id="roster-results" aria-live="polite" class="table-frame" data-table-frame>
+<div class="table-scroll" tabindex="0" aria-label="Class roster"><table class="data-table">
+<caption>Matching students · {{ rows|length }}</caption>
+<thead><tr><th scope="col" class="pin">Student</th><th scope="col">Registration number</th></tr></thead>
+<tbody>{% for row in rows %}<tr><th scope="row" class="pin">{{ row.student }}</th><td>{{ row.student.username }}</td></tr>
+{% empty %}<tr><td colspan="2">{% if has_enrollment %}No students match this filter. Try another search.{% else %}No students enrolled. Ask the registrar to check the class assignment.{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div></section>

@@ -26,7 +26,8 @@ class LearningPortalTests(TestCase):
         cls.student = Account.objects.create_user("student", role=Role.STUDENT)
         cls.sibling = Account.objects.create_user("sibling", role=Role.STUDENT)
         cls.other = Account.objects.create_user("other", role=Role.STUDENT)
-        cls.term = Term.objects.create(name="Term 1", current=True, fee_deadline=timezone.localdate()-timedelta(days=1))
+        cls.term = Term.objects.create(name="Term 1", current=True, start_date=timezone.localdate()-timedelta(days=7),
+                                       fee_deadline=timezone.localdate()-timedelta(days=1))
         cls.section = Section.objects.create(level="p4", stream="general")
         cls.section2 = Section.objects.create(level="ss3", stream="science")
         cls.enrollment = Enrollment.objects.create(student=cls.student, term=cls.term, section=cls.section)

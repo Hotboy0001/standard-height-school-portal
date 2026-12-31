@@ -48,6 +48,8 @@ class Term(models.Model):
     def clean(self):
         from django.core.exceptions import ValidationError
         super().clean()
+        if self.pk and not self.end_date and Term.objects.filter(pk=self.pk, current=True).exists() and not self.current:
+            raise ValidationError({"end_date": "Set an end date before closing a term."})
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError({"end_date": "The term must end on or after its start date."})
 
@@ -121,7 +123,12 @@ class Score(models.Model):
     updated = models.DateTimeField(auto_now=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["enrollment", "offering"], name="unique_score")]
+        constraints = [
+            models.UniqueConstraint(fields=["enrollment", "offering"], name="unique_score"),
+            models.CheckConstraint(condition=Q(test__isnull=True) | Q(test__gte=0, test__lte=30), name="score_test_range"),
+            models.CheckConstraint(condition=Q(note__isnull=True) | Q(note__gte=0, note__lte=10), name="score_note_range"),
+            models.CheckConstraint(condition=Q(exam__isnull=True) | Q(exam__gte=0, exam__lte=60), name="score_exam_range"),
+        ]
 
 
 class ReportRelease(models.Model):

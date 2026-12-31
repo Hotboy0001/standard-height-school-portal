@@ -1,4 +1,4 @@
-<section class="explore"><h2>School operations</h2><div class="actions">
+<details class="tool-directory"><summary>School tools and administration</summary><div class="actions">
 <a class="btn outline" href="{% url 'portal-calendar' %}">School calendar</a>
 <a class="btn outline" href="{% url 'biodata-dashboard' %}">Biodata dashboard</a>
 {% if user.role == "registrar" or user.role == "admin" or user.role == "teacher" or user.is_superuser %}
@@ -26,4 +26,4 @@
 <a class="btn outline" href="{% url 'report-signatures' %}">Report signatures and branding</a>{% endif %}
 {% load admission_tags %}{% admissions_workspace user as show_admissions %}
 {% if show_admissions %}<a class="btn outline" href="{% url 'admission-queue' %}">Admissions applications</a>{% endif %}
-</div></section>
+</div></details>

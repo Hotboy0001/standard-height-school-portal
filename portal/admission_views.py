@@ -39,12 +39,7 @@ def session_application(request):
 
 
 def can_view(user, application):
-    if service.can_review(user):
-        return True
-    if not service.registrar(user):
-        return False
-    return application.status != AdmissionApplication.Status.SUBMITTED or (
-        application.events.filter(actor=user, action="submitted").exists())
+    return service.can_view(user, application)
 
 
 def limited(request, scope, identifier):

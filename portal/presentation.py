@@ -67,20 +67,31 @@ def teacher_for(user, section, term):
         teacher=user, section=section, term=term).exists()
 
 
-def attendance_summary(enrollment, through):
-    start = enrollment.term.start_date
+def attendance_summaries(enrollments, through):
+    """Batch summaries for a class in one term."""
+    if not enrollments:
+        return {}
+    term = enrollments[0].term
+    through = min(through, term.end_date or through)
+    start = term.start_date
     if not start or start > through:
         raise ValidationError("Set the term start date before publishing.")
     holidays = set(SchoolHoliday.objects.filter(date__range=(start, through)).values_list("date", flat=True))
     days = {start + timedelta(days=i) for i in range((through - start).days + 1)
             if (start + timedelta(days=i)).weekday() < 5} - holidays
-    entries = AttendanceEntry.objects.filter(enrollment=enrollment, date__in=days).values_list("date", "status")
-    counts = {key: 0 for key, _ in AttendanceEntry.Status.choices}
-    recorded = set()
-    for day, status in entries:
-        recorded.add(day)
-        counts[status] += 1
-    return {"school_days": len(days), **counts, "not_recorded": len(days - recorded), "through": str(through)}
+    result = {e.pk: {"school_days": len(days), **{key: 0 for key, _ in AttendanceEntry.Status.choices},
+                     "not_recorded": len(days), "through": str(through)} for e in enrollments}
+    entries = AttendanceEntry.objects.filter(enrollment__in=enrollments, date__range=(start, through)).values_list(
+        "enrollment_id", "date", "status")
+    for enrollment_id, day, status in entries:
+        if day in days:
+            result[enrollment_id][status] += 1
+            result[enrollment_id]["not_recorded"] -= 1
+    return result
+
+
+def attendance_summary(enrollment, through):
+    return attendance_summaries([enrollment], through)[enrollment.pk]
 
 
 @transaction.atomic
@@ -108,9 +119,8 @@ def review_digest(data, signoffs, actor):
     from .conduct import states_for
     from .homework import note_states
     # Include the material shown at review, so a changed draft cannot be approved with an old token.
-    attendance = []
-    for enrollment in data[0]:
-        attendance.append((enrollment.pk, attendance_summary(enrollment, school_today())))
+    summaries = attendance_summaries(data[0], school_today())
+    attendance = sorted(summaries.items())
     homework = sorted(note_states(data[0], data[1]).items())
     payload = [fingerprint(data), attendance, subject_requirements(data), states_for(data[0]), homework, str(school_today()), encoded(logo_bytes()),
         encoded(signature_for(actor)), [(s.enrollment_id, s.teacher_id, s.comment, s.fingerprint,
@@ -158,12 +168,33 @@ def publish_signed(actor, section, term, expected, selected=None):
                 raise ValidationError("Each selected report needs a current teacher sign-off and Principal remark.")
             if any(not row["text"] for row in subject_rows[enrollment.pk]):
                 raise ValidationError("Complete every assigned subject teacher’s final remark before publishing.")
+    results = calculate(data)
+    # An omitted published report must not retain ranks from an older cohort.
+    from django.db.models import OuterRef, Subquery
+    latest_ids = ReportSnapshot.objects.filter(student_id=OuterRef("student_id"),
+        release__section=section, release__term=term).order_by("-release__version").values("pk")[:1]
+    previous = ReportSnapshot.objects.filter(release__section=section, release__term=term).annotate(
+        latest_id=Subquery(latest_ids)).filter(pk=Subquery(latest_ids)).exclude(
+        student_id__in=[e.student_id for e in data[0] if e.pk in wanted])
+    by_student = {e.student_id: e for e in data[0]}
+    for snapshot in previous:
+        enrollment = by_student.get(snapshot.student_id)
+        if enrollment is None:
+            continue
+        old, new = snapshot.result, results[enrollment.pk]
+        old_positions = {row.get("offering_id", row["subject"]): row.get("position") for row in old["subjects"]}
+        new_positions = {row["offering_id"]: row.get("position") for row in new["subjects"]}
+        # Legacy snapshots identified subjects by name.
+        if any(isinstance(key, str) for key in old_positions):
+            new_positions = {row["subject"]: row.get("position") for row in new["subjects"]}
+        if old.get("position") != new.get("position") or old_positions != new_positions:
+            raise ValidationError("Class ranks changed. Include all affected published reports and obtain current sign-offs.")
     version = (ReportRelease.objects.filter(section=section, term=term).order_by("-version")
                .values_list("version", flat=True).first() or 0) + 1
     release = ReportRelease.objects.create(section=section, term=term, version=version, approver=actor, fingerprint=expected)
-    results = calculate(data)
     logo, principal_image = encoded(logo_bytes()), encoded(signature_for(actor))
     now = timezone.now()
+    summaries = attendance_summaries(data[0], school_today())
     snapshots = []
     for enrollment in data[0]:
         if enrollment.pk not in wanted:
@@ -179,7 +210,7 @@ def publish_signed(actor, section, term, expected, selected=None):
             "teacher_signed": timezone.localtime(signoff.signed_at).isoformat(), "teacher_comment": signoff.comment,
             "principal": actor.get_full_name() or actor.username, "principal_image": principal_image,
             "principal_signed": timezone.localtime(now).isoformat(), "principal_remark": signoff.principal_remark,
-            "attendance": attendance_summary(enrollment, school_today()),
+            "attendance": summaries[enrollment.pk],
         }
         snapshots.append(ReportSnapshot(release=release, student=enrollment.student, content=json.dumps(result)))
     ReportSnapshot.objects.bulk_create(snapshots)

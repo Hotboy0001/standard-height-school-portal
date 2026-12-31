@@ -1,0 +1,1 @@
+<span class="status-badge {% if status == 'Published' or status == 'Ready' or status == 'Complete' %}status-pass{% elif status == 'Missing' or status == 'Incomplete' %}status-flag{% elif status == 'Draft' or status == 'Pending' %}status-pending{% else %}status-neutral{% endif %}">{{ status }}</span>

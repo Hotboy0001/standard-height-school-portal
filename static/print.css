@@ -1,0 +1,20 @@
+@page {size:A4 portrait; margin:12mm}
+@page report {size:A4 portrait; margin:12mm}
+@page broadsheet {size:A4 landscape; margin:10mm}
+@media print {
+  .mast, footer, .skip, .print-button, .tool-directory {display:none!important}
+  html, body, main {display:block!important; background:white!important; color:black!important; min-height:0!important}
+  .wrap {width:100%!important; max-width:none!important; padding:0!important; margin:0!important}
+  .report-card {page:report}
+  .broadsheet {page:broadsheet}
+  .table-scroll,.table-frame {overflow:visible!important; max-height:none!important; border:0!important}
+  table {width:100%!important; min-width:0!important; border-collapse:collapse; font-size:9pt}
+  thead {display:table-header-group}
+  th,td {position:static!important; border:1px solid #999; padding:3pt; color:black!important; background:white!important}
+  tr,.signed-block {break-inside:avoid}
+  h1,h2,h3 {break-after:avoid; color:black!important}
+  .report-warning {display:block!important; border:1px solid black; color:black!important; background:white!important}
+  .broadsheet-group + .broadsheet-group {break-before:page}
+  .report-logo {width:55pt; height:55pt}
+  .report-signature {width:95pt; height:40pt}
+}

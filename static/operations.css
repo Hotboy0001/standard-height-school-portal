@@ -1,7 +1,55 @@
-.table-scroll { overflow-x: auto; }
-.form-stack textarea { width: 100%; border: 1px solid #889a8d; border-radius: 4px; padding: .7rem; }
-.prose-panel { margin-bottom: 1rem; }
-@media (max-width: 720px) {
-  .article table { font-size: .85rem; }
-  .article th, .article td { padding: .6rem .35rem; }
+.portal-shell {font-variant-numeric:tabular-nums lining-nums}
+.portal-shell .article h1 {font-size:clamp(1.65rem,2.8vw,2.3rem)}
+.portal-shell .mast .identity {color:var(--muted); font-size:.85rem}
+.table-scroll {overflow-x:auto; max-width:100%}
+.table-frame {border:1px solid var(--line); background:var(--surface); margin:1rem 0}
+.table-frame .table-scroll {max-height:65vh}
+.table-frame thead th {position:sticky; top:0; z-index:2}
+.table-frame .pin {position:sticky; left:0; z-index:1; background:var(--surface); min-width:12rem}
+.table-frame thead .pin {z-index:3; background:var(--table-head)}
+.table-frame tr:focus-within td,.table-frame tr:hover td {background:var(--row-active)}
+.table-frame[data-overflow=true] .pin {box-shadow:3px 0 3px -3px #45564b}
+.data-table {min-width:38rem}
+.data-table .numeric {text-align:right; font-variant-numeric:tabular-nums lining-nums}
+.gradebook input[type=number] {width:5.2rem; text-align:right}
+.gradebook td {vertical-align:middle}
+.gradebook .row-actions {min-width:10rem}
+.gradebook .row-actions input:not([type=hidden]) {width:100%}
+.gradebook .errorlist {max-width:14rem}
+.gradebook .row-actions details {margin:.35rem 0}
+.status-badge {display:inline-block; border-radius:3px; padding:.15rem .45rem; font-size:.78rem; font-weight:650; white-space:nowrap}
+.status-pass {background:var(--pass-bg); color:var(--pass)}
+.status-pending {background:var(--pending-bg); color:var(--pending)}
+.status-flag {background:var(--flag-bg); color:var(--flag)}
+.status-neutral {background:var(--table-head); color:var(--muted)}
+.task-list,.ruled-list {list-style:none; margin:1rem 0; padding:0; background:var(--surface); border-top:1px solid var(--line)}
+.task-row,.ruled-list>li {padding:.8rem 1rem; border-bottom:1px solid var(--line)}
+.task-row,.row-head {display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap}
+.task-row strong,.row-head strong {color:var(--ink)}
+.task-row small,.row-head small {display:block; color:var(--muted)}
+.tool-directory {border-top:1px solid var(--line); margin-top:2rem; padding:1rem 0}
+.tool-directory summary,summary {cursor:pointer; font-weight:600}
+.tool-directory .actions {margin:1rem 0}
+.review-row {border-bottom:1px solid var(--line); padding:.75rem 1rem; background:var(--surface)}
+.review-row details>summary {padding:.4rem 0}
+.review-row .review-body {padding:.6rem 0}
+.filter-bar {display:flex; align-items:end; gap:.6rem; flex-wrap:wrap; margin:1rem 0}
+.filter-bar .filter-field {flex:1; min-width:min(100%,14rem); max-width:32rem}
+.loading-hint {display:none; color:var(--muted); font-size:.85rem}
+.htmx-request .loading-hint,.htmx-request.loading-hint {display:block}
+.attendance-row {border-bottom:1px solid var(--line); padding:1rem 0}
+.attendance-row .form-stack {grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); align-items:end}
+.report-logo {width:95px; height:95px; object-fit:contain}
+.report-signature {width:160px; height:65px; object-fit:contain}
+.report-card {background:var(--surface); padding-bottom:1rem}
+.report-card .signed-block {break-inside:avoid}
+.form-stack textarea {width:100%; padding:.7rem}
+@media(max-width:720px) {
+  .portal-shell .public-nav {gap:.55rem}
+  .table-frame .pin {min-width:9rem; max-width:11rem}
+  .task-row {align-items:flex-start}
+  .portal-shell th,.portal-shell td {padding:.5rem}
 }
+
+[data-filter-status].loading-hint-active {display:inline-block; background:var(--table-head); padding:.3rem .6rem; border-radius:3px}
+[data-grade-row][data-dirty=true] [data-row-status] {color:var(--pending)}

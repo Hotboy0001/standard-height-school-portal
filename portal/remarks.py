@@ -107,7 +107,3 @@ def subject_requirements(data):
                     "text": version.text if version else "", "version": version.number if version else 0,
                     "created": timezone.localtime(version.created).isoformat() if version else ""})
     return result
-
-
-def subject_digest(data):
-    return subject_requirements(data)

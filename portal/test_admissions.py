@@ -106,13 +106,15 @@ class AdmissionsTests(TestCase):
         self.assertEqual(self.client.get(reverse("admission-detail", args=[app.pk])).status_code, 403)
         with self.assertRaises(PermissionDenied):
             service.set_access(self.registrar, self.other, True)
-        new_code = service.rotate_code(self.registrar, app.pk)
+        with self.assertRaises(PermissionDenied):
+            service.rotate_code(self.registrar, app.pk)
+        new_code = service.rotate_code(self.admin, app.pk)
         self.client.logout()
         self.assertContains(self.client.post(reverse("admission-status-login"), {
             "reference": app.reference, "code": code}), "incorrect")
         self.assertEqual(self.client.post(reverse("admission-status-login"), {
             "reference": app.reference, "code": new_code}).status_code, 302)
-        service.rotate_code(self.registrar, app.pk)
+        service.rotate_code(self.admin, app.pk)
         self.assertEqual(self.client.get(reverse("admission-status")).status_code, 403)
 
     def test_upload_validation_csrf_and_closed_intake(self):

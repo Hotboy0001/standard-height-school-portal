@@ -1,0 +1,6 @@
+<form class="filter-bar" method="get" data-roster-filter hx-get="." hx-target="#roster-results" hx-swap="outerHTML" hx-sync="this:replace">
+<div class="filter-field"><label for="q">Student name or registration number</label>
+<input id="q" name="q" value="{{ q }}" type="search"></div>
+<button class="btn dark">Filter</button>
+<span data-filter-status role="status" aria-live="polite"></span>
+</form>

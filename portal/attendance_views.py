@@ -6,11 +6,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .attendance import academic_admin, can_edit, review_excuse, save_attendance
+from .attendance import academic_admin, can_edit, in_term_entries, review_excuse, save_attendance
 from .models import AttendanceEntry, ClassTeacher, Enrollment, Role, SchoolHoliday
 from .operations import school_today
 
@@ -43,7 +44,7 @@ def entry_row(enrollment, day, entry):
     if entry:
         initial.update(status=entry.status if entry.status != "excused" else "pending",
                        arrival=entry.arrival, excuse_reason=entry.excuse_reason)
-    return {"enrollment": enrollment, "day": day, "entry": entry, "form": EntryForm(initial=initial)}
+    return {"enrollment": enrollment, "day": day, "entry": entry, "form": EntryForm(initial=initial, auto_id=f"attendance-{enrollment.pk}-%s")}
 
 
 @never_cache
@@ -51,7 +52,7 @@ def entry_row(enrollment, day, entry):
 def index(request):
     user = request.user
     if user.role == Role.STUDENT:
-        entries = AttendanceEntry.objects.filter(enrollment__student=user).select_related("enrollment__section", "enrollment__term")
+        entries = in_term_entries(AttendanceEntry.objects.filter(enrollment__student=user)).select_related("enrollment__section", "enrollment__term")
         return render(request, "attendance/history.html", {"entries": entries.order_by("-date")})
     assignments = ClassTeacher.objects.select_related("section", "term", "teacher")
     if not academic_admin(user):
@@ -77,8 +78,16 @@ def register(request, pk):
     rows = [entry_row(s, day, entries.get(s.pk)) for s in students]
     holidays = dict(SchoolHoliday.objects.filter(date__year=day.year, date__month=day.month).values_list("date", "name"))
     dates = [date(day.year, day.month, n) for n in range(1, calendar.monthrange(day.year, day.month)[1]+1)]
+    term = assignment.term
+    readonly_reason = ""
+    if day in holidays:
+        readonly_reason = "Holiday · " + holidays[day]
+    elif not term.start_date or day < term.start_date or (term.end_date and day > term.end_date):
+        readonly_reason = "Outside the configured term."
+    elif day > school_today() or day.weekday() >= 5:
+        readonly_reason = "Attendance can only be recorded on school weekdays up to today."
     return render(request, "attendance/register.html", {"assignment": assignment, "day": day, "rows": rows,
-        "holiday": holidays.get(day), "dates": [{"date": d, "holiday": holidays.get(d)} for d in dates]})
+        "holiday": holidays.get(day), "readonly_reason": readonly_reason, "dates": [{"date": d, "holiday": holidays.get(d)} for d in dates]})
 
 
 @never_cache
@@ -89,7 +98,7 @@ def mark(request, pk, enrollment_pk):
     enrollment = get_object_or_404(Enrollment.objects.select_related("student"), pk=enrollment_pk,
                                    section=assignment.section, term=assignment.term)
     day = parse_day(request.POST.get("date"))
-    form = EntryForm(request.POST)
+    form = EntryForm(request.POST, auto_id=f"attendance-{enrollment.pk}-%s")
     if form.is_valid():
         try:
             entry = save_attendance(request.user, enrollment, day, form.cleaned_data["status"],
@@ -115,8 +124,8 @@ def mark(request, pk, enrollment_pk):
 @login_required
 def history(request, pk):
     assignment = assignment_for(request.user, pk)
-    entries = AttendanceEntry.objects.filter(enrollment__section=assignment.section,
-        enrollment__term=assignment.term).select_related("enrollment__student").order_by("-date", "enrollment__student__last_name")
+    entries = in_term_entries(AttendanceEntry.objects.filter(enrollment__section=assignment.section,
+        enrollment__term=assignment.term)).select_related("enrollment__student").order_by("-date", "enrollment__student__last_name")
     return render(request, "attendance/history.html", {"entries": entries, "assignment": assignment})
 
 
@@ -143,6 +152,8 @@ def decide(request, pk):
         review_excuse(request.user, pk, revision, request.POST["decision"] == "approve",
                       request.POST.get("note", "")[:300])
         messages.success(request, "Excuse reviewed.")
+    except AttendanceEntry.DoesNotExist:
+        raise Http404("Attendance entry no longer exists.")
     except (ValueError, ValidationError) as error:
         messages.error(request, str(error))
     return redirect("attendance-review")

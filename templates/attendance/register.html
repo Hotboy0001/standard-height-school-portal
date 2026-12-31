@@ -7,7 +7,8 @@
 {% for item in dates %}<a class="btn outline" href="?date={{ item.date|date:'Y-m-d' }}">{{ item.date|date:"d" }}{% if item.holiday %} · Holiday{% endif %}</a>{% endfor %}
 </div></details>
 <p><a class="link" href="{% url 'student-history' assignment.pk %}">Class history</a></p>
-{% if holiday %}<p class="notice">Holiday · {{ holiday }}. Attendance is excluded from school-day totals.</p>
+{% if readonly_reason %}<p class="notice">{{ readonly_reason }}</p>
+{% for row in rows %}<p>{{ row.enrollment.student }}{% if row.entry %} · {{ row.entry.get_status_display }}{% endif %}</p>{% endfor %}
 {% else %}
 {% for row in rows %}{% include "attendance/row.html" with enrollment=row.enrollment entry=row.entry form=row.form %}{% empty %}<p>No enrolled students.</p>{% endfor %}
 {% endif %}

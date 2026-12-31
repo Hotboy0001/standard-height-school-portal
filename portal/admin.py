@@ -100,7 +100,19 @@ class AccountAdmin(SetupAdmin):
         self.message_user(request, f"Login identifier: {obj.username}", messages.SUCCESS)
 
 
-for model in [Section, Subject, Term, Enrollment, Offering]:
+@admin.register(Enrollment)
+class EnrollmentAdmin(SetupAdmin):
+    def get_readonly_fields(self, request, obj=None):
+        return ("student", "term", "section") if obj else ()
+
+
+@admin.register(Offering)
+class OfferingAdmin(SetupAdmin):
+    def get_readonly_fields(self, request, obj=None):
+        return ("section", "term", "subject") if obj else ()
+
+
+for model in (Section, Subject, Term):
     admin.site.register(model, SetupAdmin)
 
 

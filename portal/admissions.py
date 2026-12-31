@@ -36,6 +36,15 @@ def registrar(user):
     return user.is_authenticated and user.is_active and (user.is_superuser or user.role == Role.REGISTRAR)
 
 
+def can_view(user, application):
+    if can_review(user):
+        return True
+    if not registrar(user):
+        return False
+    return application.status != AdmissionApplication.Status.SUBMITTED or application.events.filter(
+        actor=user, action="submitted").exists()
+
+
 def require_super(user):
     if not user.is_authenticated or not user.is_active or not user.is_superuser:
         raise PermissionDenied
@@ -139,6 +148,8 @@ def rotate_code(actor, application_id):
     if not registrar(actor):
         raise PermissionDenied
     application = AdmissionApplication.objects.select_for_update().get(pk=application_id)
+    if not can_view(actor, application) and not actor.is_superuser:
+        raise PermissionDenied
     code = secrets.token_urlsafe(24)
     application.code_digest = code_hash(code)
     application.save(update_fields=["code_digest", "updated"])

@@ -13,7 +13,7 @@ class StudentAttendanceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.day = date(2026, 12, 21)
-        cls.term = Term.objects.create(name="Attendance term", current=True)
+        cls.term = Term.objects.create(name="Attendance term", current=True, start_date=cls.day-timedelta(days=7))
         cls.section = Section.objects.create(level="P4", stream="GENERAL")
         cls.other_section = Section.objects.create(level="SS1", stream="SCIENCE")
         cls.teacher = Account.objects.create(username="class.teacher", role=Role.TEACHER)

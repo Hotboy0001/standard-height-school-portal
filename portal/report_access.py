@@ -39,11 +39,10 @@ def authorized_snapshot(user, release, student_id):
 
 
 def releases_for(student):
-    seen, releases = set(), []
-    for release in ReportRelease.objects.filter(reportsnapshot__student=student).select_related(
-            "term", "section").order_by("-version", "-published"):
-        key = (release.section_id, release.term_id)
-        if key not in seen:
-            seen.add(key)
-            releases.append(release)
-    return releases
+    from django.db.models import Exists, OuterRef, Subquery
+    latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id"),
+        reportsnapshot__student=student).order_by("-version")
+    holds = ReportHold.objects.filter(student=student, term_id=OuterRef("term_id"), released__isnull=True)
+    return ReportRelease.objects.filter(reportsnapshot__student=student).filter(
+        pk=Subquery(latest.values("pk")[:1])).annotate(held=Exists(holds)).select_related(
+        "term", "section").order_by("-published")

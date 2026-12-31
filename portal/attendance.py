@@ -3,6 +3,7 @@ from datetime import time
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .models import AttendanceChange, AttendanceEntry, AuditEvent, ClassTeacher, Role, SchoolHoliday
@@ -40,6 +41,9 @@ def save_attendance(actor, enrollment, day, status, arrival, excuse_reason, reas
     if not can_edit(actor, enrollment):
         raise PermissionDenied
     validate_day(day)
+    if not enrollment.term.start_date or day < enrollment.term.start_date or (
+            enrollment.term.end_date and day > enrollment.term.end_date):
+        raise ValidationError("Choose a day within this enrollment's term.")
     if status not in [AttendanceEntry.Status.PRESENT, AttendanceEntry.Status.ABSENT,
                       AttendanceEntry.Status.LATE, AttendanceEntry.Status.PENDING]:
         raise ValidationError("Use the academic review workflow to approve an excuse.")
@@ -87,3 +91,11 @@ def review_excuse(actor, entry_id, revision, approve, note):
     entry.save()
     record_change(entry, actor, before, note or "Excuse approved")
     return entry
+
+
+def in_term_entries(queryset):
+    """Exclude legacy records outside the enrollment's configured term."""
+    return queryset.filter(enrollment__term__start_date__isnull=False,
+        date__gte=F("enrollment__term__start_date")).filter(
+        Q(enrollment__term__end_date__isnull=True) |
+        Q(date__lte=F("enrollment__term__end_date")))

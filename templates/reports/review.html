@@ -1,23 +1,27 @@
-{% extends "portal/base.html" %}{% block content %}<div class="wrap article"><p class="kicker">Principal review · {{ term }}</p>
-<h1>{{ section }} reports</h1>
-{% if error %}<p class="notice">{{ error }}</p>{% endif %}
-<p>Each report needs all final subject remarks, complete conduct, a current Class Teacher sign-off and a Principal remark. Publishing selected reports leaves the others pending.</p>
+{% extends "portal/base.html" %}{% block content %}<div class="wrap article">
+<p class="kicker">Principal review · {{ term }}</p><h1>{{ section }} reports</h1>
+<p>Review each student’s marks, conduct and remarks before approval.</p>
+<p><a class="btn outline" href="{% url 'broadsheet' section.pk term.pk %}">Open draft broadsheet for printing</a></p>
+{% if error %}<p role="alert" class="notice">{{ error }}</p>{% endif %}
 {% if fingerprint %}<form method="post" action="{% url 'approve' section.pk term.pk %}">{% csrf_token %}
 <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
-{% for row in rows %}<section class="prose-panel"><h2>{{ row.enrollment.student }}</h2>
-<p>Average {{ row.result.average|default:"Incomplete" }} · Position {{ row.result.position|default:"Pending" }}</p>
+<div class="ruled-list">{% for row in rows %}<section class="review-row">
+<div class="row-head"><strong>{{ row.enrollment.student }}</strong>
+<span>{% if row.publishable %}{% include "partials/status_badge.html" with status="Ready" %}{% else %}{% include "partials/status_badge.html" with status="Pending" %}{% endif %}
+ · Average {{ row.result.average|default_if_none:"Incomplete" }} · Position {{ row.result.position|default_if_none:"Pending" }}</span></div>
+{% if row.publishable %}<label><input type="checkbox" name="students" value="{{ row.enrollment.pk }}"> Select for publication</label>{% endif %}
+<details><summary>Review report details</summary><div class="review-body">
 {% if row.missing_notes %}<p class="notice">Homework Note confirmation pending · {{ row.missing_notes|join:", " }}</p>{% endif %}
-<details><summary>{% if row.conduct_complete %}Conduct complete{% else %}Conduct incomplete{% endif %}</summary>
-{% for trait in row.conduct.traits %}<p>{{ trait.label }} · {{ trait.value|default:"Pending" }} · {{ trait.description }}</p>{% endfor %}
-<p>{{ row.conduct.comment|default:"Comment pending" }}</p></details>
-<details><summary>{% if row.missing_subjects %}Final subject remarks missing{% else %}Final subject remarks{% endif %}</summary>
-{% for subject in row.subjects %}<p>{{ subject.subject }} · {{ subject.name }} · {{ subject.text|default:"Pending" }}</p>{% endfor %}</details>
+<h3>Conduct</h3>{% if row.conduct_complete %}<p>Complete</p>{% else %}<p>Conduct incomplete</p>{% endif %}
+{% for trait in row.conduct.traits %}<p>{{ trait.label }} · {{ trait.value|default_if_none:"Pending" }} · {{ trait.description }}</p>{% endfor %}
+<p>{{ row.conduct.comment|default:"Comment pending" }}</p>
+<h3>Final subject remarks</h3>{% for subject in row.subjects %}<p>{{ subject.subject }} · {{ subject.name }} · {{ subject.text|default:"Pending" }}</p>{% endfor %}
 {% if row.ready %}<p>Teacher: {{ row.signoff.teacher_name }} · {{ row.signoff.comment }}</p>
 <p>Principal remark: {{ row.signoff.principal_remark|default:"Pending" }}</p>
 <a class="link" href="{% url 'principal-remark' row.enrollment.pk %}">Write or edit final remark</a>
 {% else %}<p>Teacher sign-off pending or already published.</p>{% endif %}
-{% if row.publishable %}<p><label><input type="checkbox" name="students" value="{{ row.enrollment.pk }}"> Select for publication</label></p>{% endif %}
-<details><summary>Review subject marks</summary><div class="table-scroll">{% include "reports/subjects.html" with result=row.result %}</div></details>
-</section>{% empty %}<p>No students enrolled.</p>{% endfor %}
+<div class="table-frame"><div class="table-scroll" tabindex="0" aria-label="Subject marks">{% include "reports/subjects.html" with result=row.result %}</div></div>
+</div></details></section>{% empty %}<p>No students enrolled.</p>{% endfor %}</div>
 <div class="actions"><button class="btn dark" name="mode" value="class">Approve and publish whole class</button>
-<button class="btn outline" name="mode" value="selected">Approve and publish selected</button></div></form>{% endif %}</div>{% endblock %}
+<button class="btn outline" name="mode" value="selected">Approve and publish selected</button></div></form>{% endif %}
+</div>{% endblock %}

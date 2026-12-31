@@ -134,6 +134,7 @@ urlpatterns = [
     path("portal/marks/<int:pk>/edit/<int:student_pk>/", report_views.edit_mark, name="edit-mark"),
     path("portal/marks/<int:pk>/upload/", report_views.imports, name="import-marks"),
     path("portal/review/<int:section_pk>/<int:term_pk>/", report_views.review, name="review"),
+    path("portal/review/<int:section_pk>/<int:term_pk>/broadsheet/", report_views.broadsheet, name="broadsheet"),
     path("portal/review/<int:section_pk>/<int:term_pk>/publish/", report_views.approve, name="approve"),
     path("portal/reports/<int:pk>/", report_views.report, name="report"),
     path("", views.public, name="home"),

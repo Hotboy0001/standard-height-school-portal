@@ -1,4 +1,4 @@
-<section class="prose-panel" id="attendance-{{ enrollment.pk }}">
+<section class="attendance-row" id="attendance-{{ enrollment.pk }}">
 <h3>{{ enrollment.student }}</h3>
 {% if entry %}<p>Saved status: <strong>{{ entry.get_status_display }}</strong> · {{ entry.date }}</p>
 <a class="link" href="{% url 'attendance-changes' entry.pk %}">Change history</a>{% else %}<p>Unmarked</p>{% endif %}

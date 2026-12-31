@@ -158,14 +158,8 @@ class FirstPasswordMiddleware:
 
 
 def reports_for(child):
-    releases = ReportRelease.objects.filter(reportsnapshot__student=child).select_related("term", "section")
-    latest = {}
-    for release in releases.order_by("-version"):
-        key = (release.term_id, release.section_id)
-        if key not in latest:
-            latest[key] = release
-    held = set(ReportHold.objects.filter(student=child, released__isnull=True).values_list("term_id", flat=True))
-    return [{"release": release, "held": release.term_id in held} for release in latest.values()]
+    from .report_access import releases_for
+    return [{"release": release, "held": release.held} for release in releases_for(child)]
 
 
 @never_cache
@@ -189,8 +183,6 @@ def child(request, pk):
 def child_report(request, pk, release_pk):
     student = child_for(request.user, pk)
     release = get_object_or_404(ReportRelease, pk=release_pk, reportsnapshot__student=student)
-    if ReportHold.objects.filter(student=student, term=release.term, released__isnull=True).exists():
-        raise PermissionDenied("This report is on hold. Please check the fee account.")
     from .report_access import authorized_snapshot
     snapshot = authorized_snapshot(request.user, release, student.pk)
     AuditEvent.objects.create(actor=request.user, target=student, action=f"Parent viewed report {release.pk}")
@@ -220,7 +212,8 @@ def child_fees(request, pk):
 def child_attendance(request, pk):
     student = child_for(request.user, pk)
     AuditEvent.objects.create(actor=request.user, target=student, action="Parent viewed attendance")
-    entries = AttendanceEntry.objects.filter(enrollment__student=student).select_related("enrollment__term").order_by("-date")
+    from .attendance import in_term_entries
+    entries = in_term_entries(AttendanceEntry.objects.filter(enrollment__student=student)).select_related("enrollment__term").order_by("-date")
     counts = Counter((entry.date.strftime("%Y-%m"), entry.status) for entry in entries)
     months = sorted({month for month, _ in counts}, reverse=True)
     summary = [{"month": month, "counts": [(label, counts[(month, status)]) for status, label in

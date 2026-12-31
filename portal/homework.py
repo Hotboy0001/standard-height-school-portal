@@ -293,7 +293,7 @@ def note_ready(state, score):
 @transaction.atomic
 def confirm_note(actor, enrollment, offering, expected, reason=""):
     from .models import ReportRelease
-    from .report_views import save_mark
+    from .grading import save_mark
     require_teacher(actor, offering)
     require_enrollment(enrollment, offering)
     state = note_state(enrollment, offering)

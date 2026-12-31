@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import CodeForm
 from .models import AccessCode, Account, AuditEvent, Enrollment, Offering, Role
-from .security import allow_attempt, digest, issue_code, recovery_targets
+from .security import allow_attempt, digest, issue_code, recovery_targets, login_allowed, login_failed, login_succeeded
 
 
 def public(request, page="home"):
@@ -28,11 +28,13 @@ def signin(request):
     form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
     form.fields["username"].label = "Registration number or school username"
     if request.method == "POST":
-        if not allow_attempt(request, "login", request.POST.get("username", "")):
+        if not login_allowed(request, request.POST.get("username", "")):
             return HttpResponse("Too many attempts. Please try again in ten minutes.", status=429)
         if form.is_valid():
+            login_succeeded(request, request.POST.get("username", ""))
             login(request, form.get_user())
             return redirect("dashboard")
+        login_failed(request, request.POST.get("username", ""))
     return render(request, "auth/signin.html", {"form": form})
 
 
@@ -76,25 +78,36 @@ def dashboard(request):
     user = request.user
     if user.role == Role.GUARDIAN:
         return redirect("parent-dashboard")
+    if user.role == Role.FINANCE:
+        return redirect("finance")
     context = {"student": user.role == Role.STUDENT, "teacher": user.role == Role.TEACHER and not user.is_superuser,
                "manager": user.is_superuser or user.role in [Role.REGISTRAR, Role.ADMIN],
                "registrar": user.is_superuser or user.role == Role.REGISTRAR}
     if context["student"]:
         enrollment = Enrollment.objects.select_related("section", "term").filter(student=user, term__current=True).first()
         context["enrollment"] = enrollment
-        from .models import ReportHold, ReportRelease
-        from django.db.models import Exists, OuterRef, Subquery
-        latest = ReportRelease.objects.filter(section_id=OuterRef("section_id"), term_id=OuterRef("term_id"),
-            reportsnapshot__student=user).order_by("-version")
-        holds = ReportHold.objects.filter(student=user, term_id=OuterRef("term_id"), released__isnull=True)
-        context["reports"] = ReportRelease.objects.filter(reportsnapshot__student=user).filter(
-            pk=Subquery(latest.values("pk")[:1])).annotate(held=Exists(holds)).order_by("-published")
+        from .report_access import releases_for
+        context["reports"] = releases_for(user)
+        if enrollment:
+            from .operations import deadline_for
+            context["fee_deadline"] = deadline_for(user, enrollment.term)
         if enrollment:
             context["offerings"] = Offering.objects.select_related("subject").filter(
                 term=enrollment.term, section=enrollment.section).order_by("subject__name")
     elif context["teacher"]:
-        context["offerings"] = Offering.objects.select_related("term", "section", "subject").filter(
-            teachers=user, term__current=True).order_by("section__level", "subject__name")
+        from django.db.models import Count
+        from .models import Score
+        offerings = list(Offering.objects.select_related("term", "section", "subject").filter(
+            teachers=user, term__current=True).order_by("section__level", "subject__name"))
+        counts = {(r["section_id"], r["term_id"]): r["n"] for r in Enrollment.objects.filter(term__current=True)
+                  .values("section_id", "term_id").annotate(n=Count("pk"))}
+        scores = {r["offering_id"]: r for r in Score.objects.filter(offering__in=offerings).values("offering_id")
+                  .annotate(test=Count("test"), note=Count("note"), exam=Count("exam"))}
+        for offering in offerings:
+            offering.student_count = counts.get((offering.section_id, offering.term_id), 0)
+            row = scores.get(offering.pk, {})
+            offering.missing_count = 3 * offering.student_count - sum(row.get(k, 0) for k in ("test", "note", "exam"))
+        context["offerings"] = offerings
     if user.role == Role.PRINCIPAL:
         from .models import Section, Term
         context["review_sections"] = Section.objects.all()
@@ -111,11 +124,13 @@ def roster(request, pk):
                                  pk=pk, teachers=request.user, term__current=True)
     query = request.GET.get("q", "").strip()[:150]
     rows = Enrollment.objects.select_related("student").filter(term=offering.term, section=offering.section)
+    has_enrollment = rows.exists()
     if query:
         rows = rows.filter(Q(student__first_name__icontains=query) | Q(student__last_name__icontains=query)
                            | Q(student__username__icontains=query))
     template = "partials/roster.html" if request.headers.get("HX-Request") == "true" else "portal/roster.html"
-    return render(request, template, {"offering": offering, "rows": rows.order_by("student__last_name"), "q": query})
+    return render(request, template, {"offering": offering, "rows": rows.order_by("student__last_name"), "q": query,
+                             "has_enrollment": has_enrollment})
 
 
 @never_cache

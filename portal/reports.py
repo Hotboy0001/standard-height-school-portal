@@ -45,10 +45,17 @@ def calculate(data):
         averages[student.pk] = (sum(map(Fraction, values)) / len(values)
                                 if values and all(v is not None for v in values) else None)
 
-    def position(value, values):
-        if value is None or any(v is None for v in values):
-            return None
-        return 1 + sum(v > value for v in values)
+    def rank_map(values):
+        values = list(values)
+        if any(value is None for value in values):
+            return {}
+        ranks = {}
+        for index, value in enumerate(sorted(values, reverse=True), 1):
+            ranks.setdefault(value, index)
+        return ranks
+
+    subject_ranks = {o.pk: rank_map(totals[s.pk, o.pk] for s in students) for o in offerings}
+    overall_ranks = rank_map(averages.values())
 
     result = {}
     for student in students:
@@ -56,14 +63,13 @@ def calculate(data):
         for offering in offerings:
             score = scores.get((student.pk, offering.pk))
             total = totals[student.pk, offering.pk]
-            peers = [totals[s.pk, offering.pk] for s in students]
             subjects.append({
-                "subject": offering.subject.name,
+                "offering_id": offering.pk, "subject": offering.subject.name,
                 "test": str(score.test) if score and score.test is not None else None,
                 "note": str(score.note) if score and score.note is not None else None,
                 "exam": str(score.exam) if score and score.exam is not None else None,
                 "total": str(total) if total is not None else None,
-                "grade": grade(total), "position": position(total, peers),
+                "grade": grade(total), "position": subject_ranks[offering.pk].get(total),
             })
         average = averages[student.pk]
         display = None
@@ -71,6 +77,6 @@ def calculate(data):
             display = str((Decimal(average.numerator) / Decimal(average.denominator)).quantize(
                 Decimal("0.1"), rounding=ROUND_HALF_UP))
         result[student.pk] = {"subjects": subjects, "average": display,
-                              "position": position(average, list(averages.values())),
+                              "position": overall_ranks.get(average),
                               "incomplete": average is None}
     return result

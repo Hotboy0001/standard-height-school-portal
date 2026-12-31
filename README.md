@@ -410,3 +410,8 @@ has changed since submission.
 Run `python manage.py test portal.test_biodata` for permission, export,
 completeness and approval tests. Use fictional records until the deployment
 privacy and backup checks are complete.
+
+
+## Production deployment
+
+See [the production deployment and data review checklist](docs/production.md) before using real student records.
