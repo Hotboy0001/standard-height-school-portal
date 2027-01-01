@@ -167,7 +167,7 @@ class ReportSnapshot(models.Model):
 
 from .operations_models import CheckIn, FeeEntry, FeeExtension, ReportHold, ScheduleSlot, Syllabus, WeeklyProgress
 from .attendance_models import AttendanceEntry, AttendanceChange, ClassTeacher, SchoolHoliday
-from .learning_models import GuardianLink, SchemeWeek, TimetableDraft, TimetablePeriod, TeacherAvailability, TimetablePublication
+from .learning_models import GuardianLink, SchemeWeek, SchemeReference, TimetableDraft, TimetablePeriod, TeacherAvailability, TimetablePublication
 from .announcement_models import Announcement, AnnouncementRevision, AnnouncementRead, AnnouncementContact, AnnouncementDelivery
 from .presentation_models import ReportSignature, ReportSignoff, ReportBranding
 from .admission_models import (AdmissionIntake, AdmissionsAccess, AdmissionPolicy, AdmissionApplication,

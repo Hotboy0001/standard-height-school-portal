@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<div class="wrap article">
+  <p class="kicker">Academic workspace</p>
+  <h1>Publish {{ reference }}</h1>
+  <p>Source pages {{ reference.start_page }}–{{ reference.end_page }}. Check the PDF and the school term before publishing.</p>
+  <p><a class="link" href="{% url 'scheme-reference-preview' reference.pk %}">Review source PDF</a></p>
+  <form method="post" class="prose-panel">
+    {% csrf_token %}{{ form.as_p }}
+    <button class="btn dark">Publish to offering</button>
+  </form>
+  <p><a class="link" href="{% url 'scheme-references' %}">Back to references</a></p>
+</div>
+{% endblock %}

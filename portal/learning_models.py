@@ -33,6 +33,24 @@ class SchemeWeek(models.Model):
         ordering = ["offering__subject__name", "week"]
 
 
+class SchemeReference(models.Model):
+    """A private, unassigned extract of a school scheme book."""
+
+    level = models.CharField(max_length=16)
+    subject = models.CharField(max_length=150)
+    term_number = models.PositiveSmallIntegerField()
+    start_page = models.PositiveIntegerField()
+    end_page = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64, unique=True)
+    file = models.FileField(upload_to="scheme-references/%Y/%m/")
+
+    class Meta:
+        ordering = ["level", "subject", "term_number"]
+
+    def __str__(self):
+        return f"{self.level} · {self.subject} · Term {self.term_number}"
+
+
 class TimetablePeriod(models.Model):
     term = models.ForeignKey("Term", on_delete=models.PROTECT)
     weekday = models.PositiveSmallIntegerField(choices=[(i, day) for i, day in enumerate(

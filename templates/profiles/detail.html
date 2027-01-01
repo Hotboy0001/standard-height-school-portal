@@ -1,6 +1,15 @@
 {% extends "portal/base.html" %}
 {% block content %}<div class="wrap article">
 <p class="kicker">Student profile</p><h1>{{ student.get_full_name }}</h1><p>{{ student.username }}</p>
+<section class="prose-panel"><h2>Current learning plan</h2>
+{% for offering in offerings %}<p>{{ offering.subject }} · {{ offering.section }} · {{ offering.term }}</p>
+{% empty %}<p>No current subject assignments recorded.</p>{% endfor %}
+<h3>Published schemes</h3>
+{% for item in syllabuses %}<p><a class="link" href="{% url 'student-profile-syllabus' student.pk item.pk %}">{{ item.offering.subject }} · Scheme PDF</a></p>
+{% empty %}<p>No published scheme PDFs yet.</p>{% endfor %}
+{% for item in published_weeks %}<p>{{ item.offering.subject }} · Week {{ item.week }} · {{ item.published_content.topic }}</p>{% endfor %}
+<p>Timetable details appear after the school publishes them.</p>
+</section>
 <section class="prose-panel"><h2>Profile photo</h2>
 {% if has_photo %}<img src="{% url 'student-profile-photo' student.pk %}" alt="Student profile photo" width="160" height="160" style="object-fit:contain">{% else %}<p>No photo on file.</p>{% endif %}
 {% if can_manage %}<p><a class="btn outline" href="{% url 'student-profile-edit' student.pk %}">Manage photo and profile</a></p>{% endif %}

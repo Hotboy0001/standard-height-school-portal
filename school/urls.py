@@ -7,6 +7,7 @@ from portal import operations_views as operations
 from portal import attendance_views as attendance
 from portal import guardian_views as guardian
 from portal import learning_views as learning
+from portal import scheme_reference_views as references
 from portal import announcement_views as announcements
 from portal import presentation_views as presentation
 from portal import conduct_views as conduct
@@ -38,6 +39,7 @@ urlpatterns = [
     path("portal/student-profiles/", profiles.index, name="student-profiles"),
     path("portal/student-profiles/<int:pk>/", profiles.detail, name="student-profile"),
     path("portal/student-profiles/<int:pk>/photo/", profiles.photo, name="student-profile-photo"),
+    path("portal/student-profiles/<int:pk>/syllabus/<int:syllabus_pk>/", profiles.syllabus, name="student-profile-syllabus"),
     path("portal/student-profiles/<int:pk>/edit/", profiles.edit_photo, name="student-profile-edit"),
     path("portal/student-profiles/<int:pk>/guardians/new/", profiles.guardian, name="student-guardian-new"),
     path("portal/student-profiles/<int:pk>/guardians/<int:detail_pk>/", profiles.guardian, name="student-guardian-edit"),
@@ -111,6 +113,9 @@ urlpatterns = [
     path("portal/guardian-accounts/<int:pk>/reset/", guardian.reset, name="guardian-reset"),
     path("portal/guardian-password/", guardian.change_password, name="guardian-password"),
     path("portal/schemes/", learning.schemes, name="schemes"),
+    path("portal/scheme-references/", references.index, name="scheme-references"),
+    path("portal/scheme-references/<int:pk>/preview/", references.preview, name="scheme-reference-preview"),
+    path("portal/scheme-references/<int:pk>/publish/", references.publish, name="scheme-reference-publish"),
     path("portal/schemes/new/", learning.scheme_edit, name="scheme-new"),
     path("portal/schemes/<int:pk>/", learning.scheme_edit, name="scheme-edit"),
     path("portal/timetables/", learning.timetable_index, name="timetable-index"),
