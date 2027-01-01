@@ -1,37 +1,45 @@
+/* Material tokens. Dense records inherit the solid tokens in site.css. */
 :root {
-  --glass-solid: #f8fbf9;
-  --glass-mast: rgb(250 253 251 / .95);
-  --glass-auth: rgb(250 253 251 / .94);
-  --glass-toolbar: rgb(250 253 251 / .96);
-  --glass-hairline: #c4d1c9;
-  --glass-highlight: rgb(255 255 255 / .88);
-  --glass-blur: 12px;
+  --glass-solid: #f7f5ef;
+  --glass-mast: rgb(250 248 242 / .94);
+  --glass-auth: rgb(250 248 242 / .90);
+  --glass-toolbar: rgb(250 248 242 / .96);
+  --glass-hairline: rgb(70 83 93 / .24);
+  --glass-highlight: rgb(255 255 255 / .65);
+  --glass-blur: 18px;
   --glass-blur-toolbar: 8px;
-  --shell-radius: 7px;
-  --shell-focus: #174d39;
-  --campus-fallback: #2b443a;
-  --campus-ink: #fff;
-  --campus-scrim: #10251f;
-  --shell-motion: 160ms ease-out;
+  --glass-saturation: 160%;
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / .65), inset 1px 0 0 rgb(255 255 255 / .25);
+  --glass-elevation: 0 14px 36px rgb(5 16 32 / .16);
+  --shell-radius: 6px;
+  --shell-focus: #24578c;
+  --atmosphere-ink: #0b172b;
+  --atmosphere-blue: #20374a;
+  --atmosphere-brass: #bfa474;
+  --atmosphere-text: #f7f4eb;
 }
 
-/* Opt-in material for the header, authentication card and floating tools. */
 .glass-surface {
   background: var(--glass-solid);
   border: 1px solid var(--glass-hairline);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  box-shadow: var(--glass-rim);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass-surface {
     background: var(--glass-tint, var(--glass-mast));
-    -webkit-backdrop-filter: blur(var(--surface-blur, var(--glass-blur)));
-    backdrop-filter: blur(var(--surface-blur, var(--glass-blur)));
+    -webkit-backdrop-filter: blur(var(--surface-blur, var(--glass-blur))) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--surface-blur, var(--glass-blur))) saturate(var(--glass-saturation));
   }
+  .portal .shell-header { background: var(--glass-mast); }
 }
 @supports not (backdrop-filter: blur(1px)) {
   @supports not (-webkit-backdrop-filter: blur(1px)) {
     .glass-surface { background: var(--glass-solid); }
   }
+}
+/* Optional, opt-in refraction. Keep the ordinary glass surface as the fallback. */
+@supports (backdrop-filter: url("#shis-glass-refraction")) {
+  .glass-refract { backdrop-filter: url("#shis-glass-refraction") blur(var(--glass-blur)) saturate(var(--glass-saturation)); }
 }
 
 .mast.shell-header {
@@ -41,195 +49,148 @@
 }
 .portal .shell-header { position: sticky; inset-block-start: 0; z-index: 10; }
 .shell-header .shell-inner { display: flex; align-items: center; gap: .5rem 1.5rem; min-height: 68px; }
-.shell-header .shell-brand { gap: .65rem; flex-shrink: 0; font: 700 1rem/1.2 var(--body); letter-spacing: -.025em; }
-.shell-header .shell-brand small {
-  font: 500 .73rem/1.4 var(--body);
-  letter-spacing: .015em;
-  text-transform: none;
-  color: var(--muted);
-}
+.shell-header .shell-brand { gap: .7rem; flex-shrink: 0; font: 700 1rem/1.2 var(--body); letter-spacing: -.025em; }
+.shell-header .shell-brand small { font: 500 .73rem/1.4 var(--body); letter-spacing: .015em; text-transform: none; color: var(--muted); }
 .shell-brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 3px; }
 .shell-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .8rem; margin-inline-start: auto; }
 .shell-nav a, .shell-header .public-nav > a:not(.btn) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: .3rem .45rem;
-  gap: .3rem;
-  border-bottom: 2px solid transparent;
-  color: var(--ink);
-  font: 600 .86rem/1.35 var(--body);
-  transition: color var(--shell-motion), border-color var(--shell-motion);
+  display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .45rem; gap: .3rem;
+  border-bottom: 2px solid transparent; color: var(--ink); font: 600 .9rem/1.35 var(--body);
+  transition: color var(--motion-duration), border-color var(--motion-duration);
 }
 .shell-nav a:is(:hover, [aria-current="page"]), .shell-header .public-nav > a:not(.btn):hover {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
+  color: var(--primary); border-bottom-color: var(--primary);
 }
 .shell-header .public-nav { margin-inline-start: auto; }
 .shell-header .session-controls { margin-inline-start: .25rem; }
 .shell-header .session-name { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
 .shell-header .nav-count { font-size: .75rem; font-weight: 700; color: var(--primary); }
 .skip:focus { z-index: 20; }
-.card.record-card {
-  background: var(--surface);
-  border: 1px solid var(--glass-hairline);
-  border-radius: var(--shell-radius);
-  padding: var(--space-4);
-  transition: border-color var(--shell-motion);
-}
-.record-card:hover { border-color: var(--primary); }
+.card.record-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4); }
+.record-card:hover { border-color: var(--control-line); }
 .record-card h3 { gap: var(--space-3); font: 700 1.05rem/1.3 var(--body); margin: 0 0 var(--space-2); }
 .record-card h3 span { color: var(--primary); }
-
-.portal .filter-bar.glass-toolbar {
+.record-card .record-card-arrow { flex: 0 0 auto; }
+.portal .filter-bar.glass-toolbar, .glass-dialog {
   --glass-tint: var(--glass-toolbar);
   --surface-blur: var(--glass-blur-toolbar);
-  position: sticky;
-  inset-block-start: 76px;
-  z-index: 5;
-  padding: var(--space-3);
-  border-radius: var(--shell-radius);
+}
+.portal .filter-bar.glass-toolbar {
+  position: sticky; inset-block-start: 76px; z-index: 5; padding: var(--space-3); border-radius: var(--shell-radius);
 }
 .portal .filter-bar.glass-toolbar input { background: var(--surface); }
+.portal :is(.data-table, .gradebook, .prose-panel, .card, .form-stack) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.portal :is(.data-table, .gradebook) :is(th, td) { font-variant-numeric: tabular-nums lining-nums; }
 
-.signin-page { background: #eef3ef; }
-.signin-page .shell-header { --glass-tint: var(--glass-mast); }
+/* The artwork is confined to the sign-in stage. */
+.signin-page { background: var(--glass-solid); }
 .signin-page footer { margin-top: 0; }
-.signin-wrap { max-width: 1360px; padding-block: clamp(1.2rem, 3.5vw, 3.3rem); }
+.signin-stage {
+  position: relative; isolation: isolate; overflow: hidden; color: var(--atmosphere-text);
+  background: linear-gradient(125deg, var(--atmosphere-ink), var(--atmosphere-blue));
+}
+.signin-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgb(5 15 31 / .48), transparent 66%);
+}
+glass-atmosphere {
+  position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; z-index: 0;
+  background: url("atmosphere-fallback.svg") center / cover no-repeat,
+    linear-gradient(125deg, var(--atmosphere-ink), var(--atmosphere-blue));
+}
+glass-atmosphere canvas { width: 100%; height: 100%; display: block; opacity: 0; }
+glass-atmosphere.is-ready canvas { opacity: 1; }
 .signin-frame {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(27.5rem, .87fr);
-  align-items: center;
-  gap: clamp(1.25rem, 4.2vw, 4.5rem);
-  min-height: 39rem;
-  padding: clamp(1.5rem, 4.4vw, 4rem);
-  border: 1px solid var(--glass-hairline);
-  border-radius: 11px;
-  overflow: hidden;
-  background: var(--campus-fallback) url("campus-architecture.webp") 55% 54% / cover no-repeat;
+  position: relative; z-index: 2; display: grid; align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem);
+  gap: clamp(2rem, 6vw, 7rem); max-width: 1440px; margin-inline: auto;
+  min-height: max(38rem, calc(100svh - 138px));
+  padding: clamp(2rem, 5vw, 5rem) clamp(1.5rem, 6vw, 6rem);
 }
-.signin-frame::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: "";
-  background: linear-gradient(0deg, var(--campus-scrim) 0%, #10251fee 15%, #10251fd4 32%, #10251f33 57%, transparent 100%);
+.signin-editorial { max-width: 37rem; }
+.signin-school {
+  display: flex; align-items: center; gap: .85rem; margin: 0 0 1.5rem;
+  color: #e5d3ae; font: 600 .85rem/1.5 var(--body); letter-spacing: .075em;
 }
-.signin-editorial {
-  align-self: end;
-  max-width: 31rem;
-  padding: 1.05rem 1.1rem;
-  border-inline-start: 1px solid #c5d4c9;
-  background: rgb(16 37 31 / .84);
-  color: var(--campus-ink);
-}
-.signin-editorial p { color: inherit; }
-.signin-school { max-width: 29ch; margin-bottom: .6rem; font-weight: 600; font-size: .93rem; }
+.signin-school::before { content: ""; width: 2.2rem; height: 1px; background: var(--atmosphere-brass); }
 .signin-heading {
-  font: 550 clamp(3.5rem, 7.5vw, 7rem)/.93 var(--body);
-  letter-spacing: -.075em;
+  margin: 0; color: var(--atmosphere-text); font: 500 clamp(4rem, 7.8vw, 8rem)/.95 var(--display);
+  letter-spacing: -.065em;
 }
-.signin-photo-credit { margin-top: 1.5rem; font-size: .78rem; }
-.signin-photo-credit a { text-decoration: underline; text-underline-offset: .23em; }
-.signin-photo-credit a:focus-visible { outline-color: white; }
+.signin-heading span { display: block; }
+.signin-description {
+  max-width: 33ch; margin: 1.5rem 0 0; color: #e0e6e9; font: 400 clamp(1rem, 1.45vw, 1.2rem)/1.55 var(--body);
+}
 .signin-card {
   --glass-tint: var(--glass-auth);
-  width: 100%;
-  max-width: 30rem;
-  justify-self: end;
-  padding: clamp(1.4rem, 3vw, 2.45rem);
-  border-radius: var(--shell-radius);
-  color: var(--ink);
+  width: 100%; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--shell-radius);
+  color: var(--ink); box-shadow: var(--glass-rim), var(--glass-elevation);
 }
-.signin-card h1 {
-  margin: 0 0 1.4rem;
-  color: var(--ink);
-  font: 700 clamp(1.85rem, 3vw, 2.75rem)/1.05 var(--body);
-  letter-spacing: -.055em;
-}
+.signin-card h2 { margin: 0 0 .4rem; color: var(--ink); font: 700 clamp(1.85rem, 3vw, 2.5rem)/1.1 var(--body); letter-spacing: -.045em; }
+.signin-card .signin-lead { margin: 0 0 1.5rem; font-size: .94rem; }
 .signin-form { display: grid; gap: 1rem; }
-.role-switch legend { padding: 0; margin-bottom: .35rem; font-size: .86rem; font-weight: 650; }
-.role-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 3px; border: 1px solid var(--glass-hairline); border-radius: var(--shell-radius); background: #edf2ee; }
-.role-options label { min-width: 0; margin: 0; }
+.role-switch legend { padding: 0; margin-bottom: .45rem; font-size: .9rem; font-weight: 650; color: var(--ink); }
+.role-options {
+  display: flex; flex-wrap: wrap; gap: .25rem; padding: .25rem;
+  border: 1px solid var(--line); border-radius: var(--radius-control); background: #eceae3;
+}
+.role-options label { min-width: 0; margin: 0; flex: 1 1 auto; }
 .role-options span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: .2rem .16rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  color: var(--ink);
-  font-size: .8rem;
-  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; min-height: 40px; padding: .25rem .4rem;
+  border: 1px solid transparent; border-radius: 3px; color: var(--ink); font-size: .82rem; cursor: pointer;
 }
 .role-options input:checked + span { background: var(--surface); border-color: var(--control-line); color: var(--primary); font-weight: 700; }
 .role-options input:focus-visible + span { outline: 2px solid var(--shell-focus); outline-offset: -1px; }
 .auth-field label { font-size: .9rem; font-weight: 650; }
-.auth-field input {
-  background: var(--surface);
-  min-height: 46px;
-  border-color: var(--control-line);
-  transition: border-color var(--shell-motion);
-}
+.auth-field input { min-height: 46px; background: var(--surface); border-color: var(--control-line); }
 .auth-field input::placeholder { color: var(--muted); opacity: 1; }
 .auth-field input[aria-invalid="true"] { border-color: var(--flag); }
-.auth-field .errorlist, .auth-help { margin-top: .35rem; font-size: .8rem; }
+.auth-field .errorlist, .auth-help { margin-top: .35rem; font-size: .85rem; }
 .auth-field .errorlist { color: var(--flag); }
 .auth-help { color: var(--muted); }
-.auth-alert { color: var(--flag); background: var(--flag-bg); border: 1px solid var(--flag); border-inline-start-width: 3px; padding: .65rem .8rem; border-radius: var(--radius-control); font-size: .88rem; }
+.auth-alert { color: var(--flag); background: var(--flag-bg); border: 1px solid var(--flag); border-inline-start-width: 3px; padding: .65rem .8rem; border-radius: var(--radius-control); font-size: .9rem; }
 .auth-alert .errorlist { color: inherit; }
 .password-field { display: flex; align-items: stretch; gap: .4rem; }
-.password-toggle { flex: 0 0 auto; border: 1px solid var(--control-line); border-radius: var(--radius-control); background: var(--surface); color: var(--primary); font-size: .84rem; font-weight: 650; min-width: 3.25rem; padding-inline: .5rem; }
+.password-field input { flex: 1 1 auto; min-width: 0; }
+.password-toggle { flex: 0 0 auto; border: 1px solid var(--control-line); border-radius: var(--radius-control); background: var(--surface); color: var(--primary); font-size: .84rem; font-weight: 650; min-width: 3.5rem; padding-inline: .5rem; }
 .password-toggle:hover { background: var(--row-active); }
 .signin-submit { min-height: 46px; width: 100%; }
-.signin-submit[aria-disabled="true"] { background: var(--primary-hover); cursor: progress; }
-.signin-recovery { display: inline-block; margin-top: 1.15rem; font-size: .86rem; color: var(--primary); }
-@media (prefers-reduced-motion: no-preference) {
-  .signin-card { animation: signin-enter var(--shell-motion) both; }
-  @keyframes signin-enter { from { opacity: .96; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-}
+.signin-submit:disabled { background: var(--primary-hover); cursor: progress; }
+.signin-recovery { display: inline-block; margin-top: 1.15rem; font-size: .9rem; color: var(--primary); }
+
 @media (max-width: 780px) {
+  .signin-stage::after { background: linear-gradient(90deg, rgb(5 15 31 / .55), rgb(5 15 31 / .28)); }
   .portal .shell-header { position: static; }
   .shell-header .shell-inner { min-height: 60px; flex-wrap: wrap; padding-block: .45rem; column-gap: .65rem; }
-  .portal .shell-header .shell-brand { width: auto; }
   .portal .shell-nav { order: 3; width: 100%; justify-content: flex-start; margin: 0; gap: .1rem .45rem; }
   .portal .session-controls { margin-inline-start: auto; }
   .portal .filter-bar.glass-toolbar { position: relative; inset-block-start: auto; }
-  .signin-frame { grid-template-columns: minmax(0, 1fr); min-height: auto; gap: .8rem; padding: .9rem; background-position: center top; background-size: auto 17rem; }
-  .signin-frame::before { background: linear-gradient(180deg, transparent 0%, #10251f33 5rem, #10251fee 15rem, var(--campus-scrim) 18rem); }
-  .signin-editorial { margin-top: 3.75rem; padding: .65rem .7rem; }
-  .signin-heading { font-size: clamp(2.3rem, 10vw, 3.5rem); }
-  .signin-heading br { display: none; }
-  .signin-card { justify-self: center; max-width: 33rem; }
-  .signin-photo-credit { margin-top: .8rem; }
+  .signin-frame { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 1.5rem; padding: 1.5rem 1rem 2rem; }
+  .signin-editorial { max-width: none; }
+  .signin-school { margin-bottom: .65rem; font-size: .75rem; }
+  .signin-heading { font-size: clamp(2.6rem, 10vw, 4rem); }
+  .signin-heading span { display: inline; }
+  .signin-description { margin-top: .6rem; max-width: 40ch; font-size: .95rem; }
+  .signin-card { max-width: 32rem; justify-self: center; }
+  .glass-surface { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-solid); }
+  .portal .shell-header { background: var(--glass-solid); }
 }
-@media (max-width: 370px) {
-  .signin-page .shell-nav { width: 100%; margin: 0; }
-  .portal .shell-header .session-name { display: none; }
-  .signin-wrap { padding-inline: .65rem; }
-  .signin-frame { padding: .65rem; }
-  .signin-card { padding: 1.05rem; }
-  .role-options span { font-size: .74rem; }
+@media (max-width: 480px) {
+  .role-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .role-options label { grid-column: span 2; }
+  .role-options label:nth-last-child(-n + 2) { grid-column: span 3; }
+  .role-options span { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .shell-nav a, .shell-header .public-nav a, .signin-page .btn, .signin-page .link, .record-card, .auth-field input { transition: none; }
-  .signin-card { animation: none; }
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  .glass-surface { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-solid); }
+  .shell-nav a, .shell-header .public-nav a { transition: none; }
 }
 @media print {
-  .glass-surface {
-    background: #fff !important;
-    color: #000 !important;
-    border-color: #555;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    box-shadow: none;
+  .glass-surface, .glass-refract, .glass-dialog {
+    background: #fff !important; color: #000 !important; border-color: #555 !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
   }
-  .shell-header, .glass-toolbar, .signin-editorial, .signin-page footer { display: none !important; }
-  .signin-page, .signin-frame { min-height: 0; background: #fff; border: 0; }
-  .signin-frame { display: block; padding: 0; }
-  .signin-frame::before { display: none; }
-  .signin-card { animation: none; }
+  glass-atmosphere, .shell-header, .glass-toolbar, .signin-editorial, .signin-page footer { display: none !important; }
+  .signin-stage, .signin-frame { min-height: 0; background: #fff; color: #000; }
+  .signin-stage::after { display: none; }
 }

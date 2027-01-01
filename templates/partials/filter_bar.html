@@ -1,9 +1,9 @@
-<form class="filter-bar glass-surface glass-toolbar" method="get" action="." hx-get="." hx-target="#roster-results" hx-swap="outerHTML"
+<form class="filter-bar glass-surface glass-toolbar" aria-label="Filter student roster" method="get" action="." hx-get="." hx-target="#roster-results" hx-swap="outerHTML"
       hx-indicator="#roster-loading" hx-sync="this:replace" data-roster-filter>
   <label for="q">Student name or registration number</label>
   <div class="actions">
     <input id="q" name="q" value="{{ q }}" type="search">
-    <button class="btn outline">Filter</button>
+    <button class="btn outline" type="submit">Filter</button>
     <a class="link" href=".">Clear</a>
   </div>
   <div id="roster-loading" class="loading-placeholder" role="status"><span class="sr-only">Refreshing roster</span><i aria-hidden="true"></i><i aria-hidden="true"></i></div>

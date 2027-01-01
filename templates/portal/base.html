@@ -2,6 +2,7 @@
 {% load static announcement_tags homework_tags %}
 {% block body_class %}portal{% endblock %}
 {% block head_assets %}
+<link rel="stylesheet" href="{% static 'operations.css' %}">
 <link rel="stylesheet" href="{% static 'print.css' %}" media="print">
 <script src="{% static 'portal.js' %}" defer></script>
 {% endblock %}
@@ -18,8 +19,8 @@
       {% endif %}
     </nav>
   {% endwith %}
-  <form action="{% url 'signout' %}" method="post" class="session-controls">
-    {% csrf_token %}<span class="session-name">{{ user.get_short_name|default:user.username }}</span>
+  <form action="{% url 'signout' %}" method="post" class="session-controls" aria-label="Account session">
+    {% csrf_token %}<span class="session-name" title="{{ user.get_short_name|default:user.username }}">{{ user.get_short_name|default:user.username }}</span>
     <button class="btn outline" type="submit">Sign out</button>
   </form>
 {% endblock %}
