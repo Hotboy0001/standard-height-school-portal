@@ -30,6 +30,7 @@
       <div class="actions"><a class="btn dark" href="{% url 'homework-index' %}">Open homework</a><a class="btn outline" href="{% url 'academics' %}">View timetable</a></div>
     </header>
     {% if not enrollment %}<p class="empty-state">No current enrollment. Ask the registrar to confirm your class.</p>{% endif %}
+    <p><a class="link" href="{% url 'student-profile' user.pk %}">View my student profile and learning plan</a></p>
     <h2>Published reports</h2>
     <ul class="task-list">
       {% for release in reports %}

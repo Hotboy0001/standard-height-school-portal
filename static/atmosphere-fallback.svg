@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="silk" x1=".15" y1="0" x2=".8" y2="1">
+      <stop stop-color="#182a40" stop-opacity="0"/>
+      <stop offset=".37" stop-color="#496578" stop-opacity=".5"/>
+      <stop offset=".49" stop-color="#91a2a9" stop-opacity=".45"/>
+      <stop offset=".52" stop-color="#bda16c" stop-opacity=".58"/>
+      <stop offset=".65" stop-color="#30495d" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#101d30" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#748895" stop-opacity="0"/>
+      <stop offset=".57" stop-color="#ad9a73" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#b9a172" stop-opacity=".1"/>
+    </linearGradient>
+    <pattern id="grain" width="150" height="150" patternUnits="userSpaceOnUse">
+      <filter id="noise" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/>
+      </filter>
+      <path d="M0 0h150v150H0z" filter="url(#noise)" opacity=".075"/>
+    </pattern>
+  </defs>
+  <path d="M-150 820C220 800 470 510 780 440S1300 80 1740 150L1740 490C1300 385 1090 625 790 650S210 1000-150 1010Z" fill="url(#silk)"/>
+  <path d="M-120 850C260 803 485 552 790 488S1300 154 1720 210" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M-120 870C260 823 485 572 790 508S1300 174 1720 230" fill="none" stroke="url(#rim)" stroke-width="1" opacity=".45"/>
+  <path d="M0 0h1600v900H0z" fill="url(#grain)"/>
+</svg>

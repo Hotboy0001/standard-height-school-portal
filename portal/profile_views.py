@@ -3,12 +3,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .models import Account, AdmissionApplication, EmergencyContact, GuardianDetail, StudentProfile
+from .models import (Account, AdmissionApplication, EmergencyContact, Enrollment, GuardianDetail, Offering,
+                     Role, SchemeWeek, StudentProfile, Syllabus)
 from .profiles import (ContactForm, GuardianForm, PhotoForm, audit, contact_access, manages, visible_students)
 
 
@@ -19,6 +20,16 @@ def student_for(user, pk):
 def manager(user):
     if not manages(user):
         raise PermissionDenied
+
+
+def profile_offerings(user, student):
+    enrollment = Enrollment.objects.filter(student=student, term__current=True).first()
+    offerings = Offering.objects.none()
+    if enrollment:
+        offerings = Offering.objects.filter(section=enrollment.section, term=enrollment.term)
+        if user.role == Role.TEACHER and not user.is_superuser:
+            offerings = offerings.filter(teachers=user)
+    return offerings.select_related("subject", "section", "term").order_by("subject__name")
 
 
 @never_cache
@@ -55,7 +66,22 @@ def detail(request, pk):
         audit(request.user, student, "Student contact profile viewed")
     has_application = can_manage and AdmissionApplication.objects.filter(registered_student=student).exists()
     return render(request, "profiles/detail.html", {"student": student, "profile": profile, "has_photo": bool(profile and profile.photo), "contacts": contacts,
-        "guardians": guardians, "can_manage": can_manage, "has_application": has_application})
+        "guardians": guardians, "can_manage": can_manage, "has_application": has_application,
+        "offerings": profile_offerings(request.user, student),
+        "published_weeks": SchemeWeek.objects.filter(offering__in=profile_offerings(request.user, student),
+            published__isnull=False).select_related("offering__subject"),
+        "syllabuses": Syllabus.objects.filter(offering__in=profile_offerings(request.user, student))
+            .select_related("offering__subject")})
+
+
+@never_cache
+@login_required
+def syllabus(request, pk, syllabus_pk):
+    student = student_for(request.user, pk)
+    item = get_object_or_404(Syllabus, pk=syllabus_pk, offering__in=profile_offerings(request.user, student))
+    audit(request.user, student, f"Student profile syllabus viewed {item.pk}")
+    return FileResponse(item.file.open("rb"), content_type="application/pdf", as_attachment=True,
+                        filename=f"syllabus-{item.pk}.pdf")
 
 
 @never_cache

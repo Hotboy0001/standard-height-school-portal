@@ -1,0 +1,33 @@
+{% extends "portal/base.html" %}
+{% block content %}
+<div class="wrap article">
+  <p class="kicker">Academic workspace</p>
+  <h1>Scheme book references</h1>
+  <p>Review the source pages and match each reference to the correct class, subject and term before publishing.</p>
+  <form method="get" class="actions">
+    <label>Class level
+      <select name="level">
+        <option value="">All levels</option>
+        {% for value in levels %}<option value="{{ value }}" {% if level == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Subject <input name="q" value="{{ q }}" maxlength="100"></label>
+    <button class="btn outline">Filter</button>
+  </form>
+  {% for reference in page %}
+    <section class="prose-panel">
+      <h2>{{ reference }}</h2>
+      <p>Source pages {{ reference.start_page }}–{{ reference.end_page }}</p>
+      <div class="actions">
+        <a class="link" href="{% url 'scheme-reference-preview' reference.pk %}">Review PDF</a>
+        <a class="link" href="{% url 'scheme-reference-publish' reference.pk %}">Match to an offering</a>
+      </div>
+    </section>
+  {% empty %}<p>No references imported or matching this filter.</p>{% endfor %}
+  <nav class="actions" aria-label="Reference pages">
+    {% if page.has_previous %}<a class="link" href="?level={{ level|urlencode }}&amp;q={{ q|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="link" href="?level={{ level|urlencode }}&amp;q={{ q|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+  </nav>
+</div>
+{% endblock %}
