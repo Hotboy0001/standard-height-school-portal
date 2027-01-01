@@ -3,6 +3,17 @@ from django.urls import reverse
 
 
 class FrontendShellTests(TestCase):
+    def test_public_homepage_school_copy_and_links(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Where Brilliance Is Built, and Quality Education Meets True Affordability")
+        self.assertContains(response, "Our Mission")
+        self.assertContains(response, "Why Choose Us")
+        self.assertContains(response, "Dedicated, Passionate Teachers")
+        self.assertContains(response, f'href="{reverse("admission-apply")}"')
+        self.assertContains(response, f'href="{reverse("about")}"')
+        self.assertContains(response, "public-home.css")
+        self.assertNotContains(response, "glass-atmosphere.js")
+
     def test_signin_has_progressive_enhancements_and_csrf(self):
         response = self.client.get(reverse("signin"))
         self.assertContains(response, 'src="/static/glass-atmosphere.js"')
