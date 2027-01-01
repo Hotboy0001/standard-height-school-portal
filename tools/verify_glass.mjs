@@ -10,7 +10,7 @@ const url = process.env.SHIS_URL || "http://127.0.0.1:8765/sign-in/";
 const profile = await mkdtemp(join(tmpdir(), "shis-glass-"));
 const browser = spawn(chrome, [
   "--headless=new", "--no-first-run", "--no-default-browser-check",
-  "--enable-unsafe-swiftshader", "--remote-debugging-port=0",
+  "--remote-debugging-port=0",
   `--user-data-dir=${profile}`, "about:blank",
 ], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
 browser.stderr.resume();
@@ -60,8 +60,9 @@ try {
   await sleep(1000);
   const snapshot = () => evaluate(`({
     title: document.title,
-    shaderReady: !!document.querySelector("glass-atmosphere.is-ready"),
-    canvas: [document.querySelector("canvas")?.width, document.querySelector("canvas")?.height],
+    shaderPresent: !!document.querySelector("glass-atmosphere"),
+    panelBlur: getComputedStyle(document.querySelector(".signin-card")).backdropFilter,
+    headerBlur: getComputedStyle(document.querySelector(".shell-header")).backdropFilter,
     horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
     roleCount: document.querySelectorAll("[data-role-switch] input").length
   })`);
@@ -74,16 +75,9 @@ try {
   };
   const desktop = await snapshot();
   console.log("Desktop", desktop);
-  if (process.env.SHIS_REQUIRE_WEBGL === "1" && !desktop.shaderReady) {
-    throw new Error("Expected the WebGL backdrop to render.");
+  if (desktop.shaderPresent || desktop.panelBlur !== "none") {
+    throw new Error("Sign-in content must remain solid.");
   }
-  console.log("Environment", await evaluate(`(() => {
-    const el = document.querySelector("glass-atmosphere");
-    const gl = document.createElement("canvas").getContext("webgl2");
-    return { cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory,
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-      webgl2: !!gl, gpuInitialized: !!el?.gpu };
-  })()`));
   const interaction = await evaluate(`(() => {
     const role = document.querySelector('[name="role_hint"][value="teacher"]');
     role.click();
@@ -97,13 +91,6 @@ try {
   if (!interaction.shown || !interaction.hiddenAgain || !interaction.hint.includes("teaching")) throw new Error("Sign-in controls failed.");
   await evaluate('document.querySelector(\'[name="role_hint"][value="student"]\').click()');
   await save("desktop.png");
-  await evaluate('document.querySelector("glass-atmosphere").style.display = "none"');
-  await sleep(500);
-  if (await evaluate('!!document.querySelector("glass-atmosphere").frame')) {
-    throw new Error("Backdrop continued rendering offscreen.");
-  }
-  await evaluate('document.querySelector("glass-atmosphere").style.display = ""');
-  await sleep(500);
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await sleep(500);
   const mobile = await snapshot();
@@ -114,14 +101,10 @@ try {
   await sleep(500);
   const reduced = await snapshot();
   console.log("Reduced motion", reduced);
-  if (reduced.shaderReady) throw new Error("Shader still active with reduced motion.");
+  if (reduced.shaderPresent || reduced.panelBlur !== "none") {
+    throw new Error("Reduced motion should retain a solid sign-in panel.");
+  }
   await save("reduced-motion.png");
-  const cleaned = await evaluate(`(() => {
-    const el = document.querySelector("glass-atmosphere");
-    el.remove();
-    return !el.gpu && !el.frame;
-  })()`);
-  if (!cleaned) throw new Error("Backdrop did not clean up on removal.");
 } finally {
   socket?.close();
   browser.kill();

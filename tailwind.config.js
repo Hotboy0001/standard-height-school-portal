@@ -1,7 +1,5 @@
 module.exports = {
   content: ["./templates/**/*.html", "./static/{portal,signin}.js"],
-  safelist: ["bg-glass-solid", "bg-glass-tint", "border-glass-line", "shadow-glass-rim",
-    "shadow-glass-panel", "backdrop-blur-glass", "backdrop-blur-toolbar"],
   theme: {
     extend: {
       colors: {
@@ -14,14 +12,9 @@ module.exports = {
         pass: "var(--pass)",
         pending: "var(--pending)",
         flagged: "var(--flag)",
-        "glass-tint": "var(--glass-mast)",
-        "glass-solid": "var(--glass-solid)",
-        "glass-line": "var(--glass-hairline)",
       },
       fontFamily: { sans: ["var(--body)"], serif: ["var(--display)"] },
       borderRadius: { control: "var(--radius-control)", shell: "var(--shell-radius)" },
-      backdropBlur: { glass: "var(--glass-blur)", toolbar: "var(--glass-blur-toolbar)" },
-      boxShadow: { "glass-rim": "var(--glass-rim)", "glass-panel": "var(--glass-elevation)" },
       transitionDuration: { interface: "var(--motion-duration)" },
       transitionTimingFunction: { interface: "var(--motion-ease)" },
     },

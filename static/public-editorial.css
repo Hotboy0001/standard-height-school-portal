@@ -1,0 +1,60 @@
+/* Public pages use warm paper, with the school crest as a quiet watermark. */
+.public-site {
+  --paper: #f4efe6;
+  --public-ink: #282820;
+  --public-muted: #555447;
+  --public-rule: #d6ccba;
+  color: var(--public-ink);
+  background: var(--paper);
+}
+.public-site main {
+  background: linear-gradient(rgb(244 239 230 / .92), rgb(244 239 230 / .92)), url("school-crest.svg") center 38vh / min(65vw, 640px) auto no-repeat fixed;
+}
+.public-site main::before { content: none; }
+.public-site .public-home { background: transparent; }
+.public-site .home-mission {
+  background: #e4dfcf;
+  color: var(--public-ink);
+  border-block: 1px solid var(--public-rule);
+}
+.public-site .home-mission :is(h2, .home-mission-statement, .home-mission-detail) { color: var(--public-ink); }
+.public-site .home-photo-frame {
+  background: radial-gradient(ellipse at 50% 32%, #fffaf0, #e8dfcc 78%);
+  border: 1px solid var(--public-rule);
+  border-radius: 24px;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.public-site .home-photo-frame img { object-fit: contain; }
+.public-site .home-reason { border-top-color: #a18c66; }
+.public-site .home-directory :is(.home-about, .home-information) {
+  border: 1px solid var(--public-rule);
+  border-radius: 20px;
+  background: #f9f4e9;
+}
+.public-site .shell-header { background: #f4efe6; }
+.public-site .shell-header .shell-inner { flex-wrap: nowrap; }
+.public-site .shell-header .public-nav { display: flex; width: auto; margin-inline-start: auto; padding: 0; }
+.public-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+.public-footer nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.public-footer nav a, .public-site summary { border-radius: 999px; }
+.public-footer nav a {
+  display: inline-flex; align-items: center; min-height: 42px; padding: .5rem 1rem;
+  font-weight: 600;
+}
+.public-footer nav a[aria-current="page"] { border-color: #76603d; }
+@media (max-width: 780px) {
+  .public-site .shell-header .shell-inner { min-height: 64px; padding-block: .4rem; }
+  .public-site .shell-brand { min-width: 0; }
+  .public-site .shell-brand img { width: 40px; height: 40px; }
+  .public-site .shell-brand small { font-size: .65rem; }
+  .public-site .shell-header .public-nav > .btn { min-height: 40px; padding: .4rem .75rem; font-size: .8rem; }
+  .public-site main { background-size: min(80vw, 440px) auto; }
+}
+@media (max-width: 390px) {
+  .public-site .shell-brand { font-size: .9rem; gap: .35rem; }
+  .public-site .shell-brand img { width: 34px; height: 34px; }
+}
+@media print {
+  .public-site main { background: white; }
+  .public-site .home-mission { background: white; color: black; }
+}

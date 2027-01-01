@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}Standard Height International Schools{% endblock %}
 {% block head_assets %}
+  {{ block.super }}
   <link rel="stylesheet" href="{% static 'public-home.css' %}">
 {% endblock %}
 {% block content %}
@@ -11,22 +12,24 @@
       <div class="home-hero-copy">
         <p class="home-eyebrow">Standard Height International Schools</p>
         <h1 id="home-title">Where Brilliance Is Built, and Quality Education Meets True Affordability</h1>
-        <p class="home-lead">A fulfilling learning community where dedicated teachers help your child thrive—without stretching your family’s budget.</p>
+        <p class="home-lead">A fulfilling learning community where dedicated teachers help your child thrive without stretching your family’s budget.</p>
         <div class="home-actions">
-          <a class="btn home-enroll" href="{% url 'admission-apply' %}">Enroll Your Child <span aria-hidden="true">↗</span></a>
-          <a class="btn home-explore" href="{% url 'about' %}">Explore Our School <span aria-hidden="true">→</span></a>
+          <a class="btn home-enroll" href="{% url 'admissions' %}">Admissions information <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="home-hero-art" aria-hidden="true">
-        <img src="{% static 'home-architecture.svg' %}" alt="" width="520" height="560">
-      </div>
+      <figure class="home-hero-art">
+        <div class="home-photo-frame">
+          <img src="{% static 'school-crest.svg' %}" alt="Standard Height International Schools crest" width="520" height="560" fetchpriority="high">
+        </div>
+        <figcaption>Raising heights, building futures</figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="home-mission" aria-labelledby="mission-title">
     <div class="wrap home-mission-inner">
       <h2 id="mission-title">Our Mission</h2>
-      <p class="home-mission-statement">To provide quality, purposeful education at an affordable cost—ensuring that every child, regardless of their family’s financial background, receives the strong, dignified education they deserve.</p>
+      <p class="home-mission-statement">To provide quality, purposeful education at an affordable cost, ensuring that every child, regardless of their family’s financial background, receives the strong, dignified education they deserve.</p>
       <p class="home-mission-detail">Standard Height International Schools was created to solve two major problems holding too many children back: poor teaching standards and unaffordable tuition. We believe a child’s future should never depend on the size of their parents’ income, and every parent deserves to leave knowing their child has truly learned something meaningful.</p>
     </div>
   </section>
@@ -39,7 +42,7 @@
       <article class="home-reason">
         <span class="home-reason-number" aria-hidden="true">01</span>
         <h3>Dedicated, Passionate Teachers</h3>
-        <p>We reject lazy, unmotivated teaching. Our educators take a hands-on, committed approach—showing up prepared, caring deeply about every student’s progress, and turning potential into guaranteed brilliance.</p>
+        <p>We reject lazy, unmotivated teaching. Our educators take an active, committed approach, showing up prepared, caring deeply about every student’s progress and helping each child develop their potential.</p>
       </article>
       <article class="home-reason">
         <span class="home-reason-number" aria-hidden="true">02</span>
@@ -54,13 +57,19 @@
     </div>
   </section>
 
-  <section class="wrap home-directory" aria-labelledby="school-directory">
-    <h2 id="school-directory">School information</h2>
-    <ul class="public-directory">
-      <li><a class="link" href="{% url 'public-calendar' %}">School calendar</a></li>
-      <li><a class="link" href="{% url 'contact' %}">Contact the school</a></li>
-      <li><a class="link" href="{% url 'dashboard' %}">Open school portal</a></li>
-    </ul>
-  </section>
+  <div class="wrap home-directory">
+    <section class="home-about" aria-labelledby="home-about-title">
+      <h2 id="home-about-title">About the school</h2>
+      <p>Learn about Standard Height International Schools and our approach to education.</p>
+      <a class="link" href="{% url 'about' %}">Explore the school <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="home-information" aria-labelledby="school-directory">
+      <h2 id="school-directory">School information</h2>
+      <ul>
+        <li><a href="{% url 'public-calendar' %}">School calendar <span aria-hidden="true">↗</span></a></li>
+        <li><a href="{% url 'contact' %}">Contact the school <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+  </div>
 </div>
 {% endblock %}

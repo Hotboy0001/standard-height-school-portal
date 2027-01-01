@@ -1,1 +1,20 @@
-{% extends "public/article.html" %}{% block heading %}Get in <em>touch.</em>{% endblock %}{% block copy %}<h2>School office</h2><p>Visit the school office for admissions enquiries or help with school records.</p><h3>Portal access</h3><p>Students can visit the registrar for activation or password recovery. Teachers and administrators can ask a Super Admin for a single-use code.</p><a class="btn dark" href="/activate/">Use an access code →</a>{% endblock %}
+{% extends "public/article.html" %}
+{% block title %}Contact · Standard Height International Schools{% endblock %}
+{% block heading %}Get in <em>touch.</em>{% endblock %}
+{% block copy %}
+  <section aria-labelledby="school-office">
+    <h2 id="school-office">School Office</h2>
+    <p>Contact Standard Height International Schools for admissions inquiries or help with school records.</p>
+    {% include "partials/school_contact.html" %}
+  </section>
+  <section id="school-visit" aria-labelledby="visit-title">
+    <h2 id="visit-title">Schedule a School Visit</h2>
+    <p>Contact the admissions office to arrange a visit and see our classrooms. Please include your preferred date and a phone number when you write.</p>
+    <a class="btn dark" href="mailto:standardheightinternationalsch@gmail.com?subject=School%20visit%20request">Email a visit request <span aria-hidden="true">→</span></a>
+  </section>
+  <section aria-labelledby="portal-access">
+    <h2 id="portal-access">Portal Access</h2>
+    <p>Students can visit the registrar for activation or password recovery. Teachers and administrators can ask a Super Admin for a code they can use once.</p>
+    <a class="btn dark" href="{% url 'redeem' %}">Use an access code <span aria-hidden="true">→</span></a>
+  </section>
+{% endblock %}

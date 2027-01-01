@@ -3,16 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #f2f5f8;
-  --surface: #fff;
-  --ink: #17263a;
-  --muted: #49586a;
-  --primary: #193b61;
-  --primary-hover: #102c4d;
-  --line: #ccd5df;
-  --control-line: #687a8d;
-  --table-head: #e9eef4;
-  --row-active: #f2f5f8;
+  --paper: #f4efe6;
+  --navy: #0b2344;
+  --gold: #ffbd59;
+  --canvas: #f4efe6;
+  --surface: #fffdf8;
+  --ink: #1a1a1a;
+  --muted: #485260;
+  --primary: #0b2344;
+  --primary-hover: #16385e;
+  --line: #d3cdc2;
+  --control-line: #657387;
+  --table-head: #e9e5dc;
+  --row-active: #f4efe6;
   --pass: #205735;
   --pass-bg: #edf6ee;
   --pending: #674a14;
@@ -20,8 +23,8 @@
   --flag: #852d2a;
   --flag-bg: #fff0ed;
   --focus: #24578c;
-  --display: Georgia, "Times New Roman", serif;
-  --body: "Segoe UI", system-ui, sans-serif;
+  --display: "Newsreader", Georgia, serif;
+  --body: "Hanken Grotesk", system-ui, sans-serif;
   --space: clamp(1rem, 3.5vw, 3rem);
   --space-2: .5rem;
   --space-3: .75rem;
@@ -53,7 +56,7 @@
   .mast {border-bottom:1px solid var(--line);padding:1.15rem 0}
   .brand {@apply inline-flex items-center gap-3; font-size:1.55rem;line-height:1;font-weight:bold;letter-spacing:-.055em}
   .brand small {display:block;font:600 .59rem/1.7 var(--body);letter-spacing:.14em;text-transform:uppercase}
-  .seal {display:grid;place-items:center;width:39px;height:44px;border-radius:4px 4px 46% 46%;background:var(--primary);color:var(--surface);font-family:var(--display);font-size:1.7rem;border:3px double var(--surface)}
+  .seal {display:grid;place-items:center;width:39px;height:44px;border-radius:2px;background:var(--primary);color:var(--surface);font-family:var(--display);font-size:1.7rem;border:3px double var(--surface)}
   .public-nav,.actions {@apply flex items-center flex-wrap;gap:clamp(.65rem,2vw,2rem)}
   .public-nav {font-size:.92rem}.public-nav a[aria-current="page"] {text-decoration:underline;text-underline-offset:.45rem}
   .btn {display:inline-flex;align-items:center;justify-content:center;gap:.8rem;padding:.68rem 1.1rem;border-radius:var(--radius-control);font-size:.92rem;font-weight:600;min-height:44px}
@@ -68,7 +71,7 @@
   .table-scroll {overflow-x:auto}
   .explore {border-top:1px solid var(--line);padding:2.2rem 0 .5rem}
   .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1rem}
-  .card {display:block;border:1px solid var(--line);padding:1.25rem 1.4rem;border-radius:6px;background:var(--surface)}
+  .card {display:block;border:1px solid var(--line);padding:1.25rem 1.4rem;border-radius:var(--radius-control);background:var(--surface)}
   .card:hover {border-color:var(--control-line)}.card h3 {display:flex;align-items:center;justify-content:space-between}.card h3 span {font:1rem var(--body)}
   .card-symbol {font-size:1.6rem}.card p {font-size:.9rem}
   .article {padding-top:clamp(2rem,5vw,5.5rem)}.article h1 {margin-bottom:.5em}

@@ -1,0 +1,224 @@
+/* Shared selection controls, including Django's admin widgets. */
+:root {
+  --selection-radius: 16px;
+  --selection-list-radius: 12px;
+  --selection-check-radius: 5px;
+  --selection-glass-base: #eef3f8;
+  --selection-glass-line: #8294a9;
+  --selection-glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 1px 0 0 rgba(255, 255, 255, .65), 0 2px 5px rgba(11, 35, 68, .10);
+  --selection-sheen: linear-gradient(115deg, transparent 34%, rgba(255, 255, 255, .12) 42%, rgba(255, 255, 255, .85) 49%, rgba(255, 255, 255, .18) 56%, transparent 65%);
+  --selection-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%230b2344' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --action-glass: linear-gradient(155deg, #fff9eb, #ead8b6);
+}
+
+/* Rounded, reflective action controls across the public site and portal. */
+:is(a, button, input).btn,
+.public-footer nav a,
+.public-site .home-about .link,
+.public-site .home-information li a {
+  border: 1px solid #b5a184;
+  border-radius: 999px;
+  color: #302719;
+  background-color: #f4e7cc;
+  background-image: var(--selection-sheen), var(--action-glass);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 110% center, center;
+  background-repeat: no-repeat;
+  box-shadow: var(--selection-glass-rim);
+  text-decoration: none;
+}
+:is(a, button, input).btn:not(:disabled):is(:hover, :focus-visible),
+.public-footer nav a:is(:hover, :focus-visible),
+.public-site .home-about .link:is(:hover, :focus-visible),
+.public-site .home-information li a:is(:hover, :focus-visible) {
+  color: #302719;
+  background-image: var(--selection-sheen), var(--action-glass);
+  animation: role-reflection 3s ease-in-out 1;
+}
+.public-site .home-about .link { padding: .65rem 1rem; }
+.public-site .home-information li { margin-block: .5rem; border: 0; }
+.public-site .home-information li a { padding: .65rem 1rem; }
+:is(a, button, input).btn:disabled { opacity: .65; }
+
+select,
+.select2-selection {
+  border-radius: var(--selection-radius) !important;
+}
+
+select[multiple],
+select[size]:not([size="1"]) {
+  border-radius: var(--selection-list-radius) !important;
+}
+
+.role-options {
+  border-radius: var(--selection-radius);
+}
+
+.role-options span {
+  border-radius: 999px;
+}
+
+/* Reflections stay within the control and never cover the text or native menu. */
+select:not([multiple]):not([size]):not([disabled]) {
+  appearance: none;
+  padding-inline-end: 2.5rem;
+  color: #0b2344;
+  border: 1px solid var(--selection-glass-line);
+  background-color: var(--selection-glass-base);
+  background-image: var(--selection-arrow), var(--selection-sheen), linear-gradient(180deg, #fff 0%, #e4edf6 100%);
+  background-size: 16px 16px, 240% 100%, 100% 100%;
+  background-position: right .85rem center, 110% center, center;
+  background-repeat: no-repeat;
+  box-shadow: var(--selection-glass-rim);
+}
+
+.role-options input:checked + span {
+  background-color: var(--selection-glass-base);
+  background-image: var(--selection-sheen), linear-gradient(180deg, #fff, #e4edf6);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 110% center, center;
+  border-color: var(--selection-glass-line);
+  box-shadow: var(--selection-glass-rim);
+}
+
+select:not([multiple]):not([size]):not([disabled]):is(:hover, :focus-visible),
+.role-options input:checked + span {
+  animation: selection-reflection 4s ease-in-out 1;
+}
+
+@keyframes selection-reflection {
+  0%, 25% { background-position: right .85rem center, 110% center, center; }
+  65%, 100% { background-position: right .85rem center, -10% center, center; }
+}
+
+/* The role pill has two background layers; the dropdown also has an arrow. */
+.role-options input:checked + span {
+  animation-name: role-reflection;
+}
+
+@keyframes role-reflection {
+  0%, 25% { background-position: 110% center, center; }
+  65%, 100% { background-position: -10% center, center; }
+}
+
+select:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 2px solid #24578c;
+  outline-offset: 2px;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  border: 1px solid #657387;
+  border-radius: var(--selection-check-radius);
+  background: var(--selection-sheen) 110% center / 240% 100% no-repeat, linear-gradient(180deg, #fff, #e4edf6);
+  box-shadow: var(--selection-glass-rim);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:checked {
+  border-color: #0b2344;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat, var(--selection-sheen) 110% center / 240% 100% no-repeat, #0b2344;
+}
+
+input[type="radio"]:not(.sr-only):not(.role-options input) {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid var(--selection-glass-line);
+  border-radius: 50%;
+  background: var(--selection-sheen) 110% center / 240% 100% no-repeat, linear-gradient(180deg, #fff, #e4edf6);
+  box-shadow: var(--selection-glass-rim);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+input[type="radio"]:not(.sr-only):not(.role-options input):checked {
+  background: radial-gradient(circle, white 0 29%, transparent 32%), var(--selection-sheen) 110% center / 240% 100% no-repeat, #0b2344;
+  border-color: #0b2344;
+}
+
+input[type="checkbox"]:not(:checked):not(:disabled):is(:hover, :focus-visible),
+input[type="radio"]:not(.sr-only):not(.role-options input):not(:checked):not(:disabled):is(:hover, :focus-visible) {
+  animation: role-reflection 4s ease-in-out 1;
+}
+
+input[type="checkbox"]:checked:not(:disabled):is(:hover, :focus-visible),
+input[type="radio"]:not(.sr-only):not(.role-options input):checked:not(:disabled):is(:hover, :focus-visible) {
+  animation: checked-reflection 4s ease-in-out 1;
+}
+
+@keyframes checked-reflection {
+  0%, 25% { background-position: center, 110% center, center; }
+  65%, 100% { background-position: center, -10% center, center; }
+}
+
+input[type="checkbox"]:hover:not(:disabled),
+input[type="checkbox"]:focus-visible {
+  box-shadow: var(--selection-glass-rim);
+}
+
+input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+@media (forced-colors: active) {
+  .role-options input:checked + span {
+    animation: none;
+    background-image: none;
+    box-shadow: none;
+  }
+  select:not([multiple]):not([size]):not([disabled]) {
+    appearance: auto;
+    background-image: none;
+    animation: none;
+  }
+  input[type="checkbox"] {
+    appearance: auto;
+  }
+  input[type="radio"]:not(.sr-only):not(.role-options input) {
+    appearance: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  select:not([multiple]):not([size]):not([disabled]),
+  .role-options input:checked + span,
+  input[type="checkbox"],
+  input[type="radio"],
+  :is(a, button, input).btn,
+  .public-footer nav a,
+  .public-site .home-about .link,
+  .public-site .home-information li a {
+    animation: none;
+  }
+}
+
+@media print {
+  :is(a, button, input).btn, .public-footer nav a,
+  .public-site .home-about .link, .public-site .home-information li a {
+    animation: none; background: white; color: black; box-shadow: none;
+  }
+  select:not([multiple]):not([size]):not([disabled]),
+  .role-options input:checked + span {
+    animation: none;
+    background: white;
+    color: black;
+    box-shadow: none;
+  }
+  input[type="checkbox"] {
+    appearance: auto;
+    animation: none;
+  }
+  input[type="radio"] {
+    appearance: auto;
+    animation: none;
+    box-shadow: none;
+  }
+}

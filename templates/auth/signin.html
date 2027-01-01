@@ -9,19 +9,17 @@
   </nav>
 {% endblock %}
 {% block scripts %}
-  <script src="{% static 'glass-atmosphere.js' %}" defer></script>
   <script src="{% static 'signin.js' %}" defer></script>
 {% endblock %}
 {% block content %}
   <div class="signin-stage">
-    <glass-atmosphere aria-hidden="true"><canvas></canvas></glass-atmosphere>
     <div class="signin-frame">
       <section class="signin-editorial" aria-labelledby="portal-title">
         <p class="signin-school">Standard Height International Schools</p>
         <h1 id="portal-title" class="signin-heading"><span>School</span> <span>portal</span></h1>
         <p class="signin-description">Access classwork, school records and family updates.</p>
       </section>
-      <section class="signin-card glass-surface" aria-labelledby="signin-title">
+      <section class="signin-card" aria-labelledby="signin-title">
         <h2 id="signin-title">Sign in</h2>
         <p class="signin-lead">Use the account issued by the school.</p>
         <form method="post" action="{% url 'signin' %}" class="signin-form" data-signin>

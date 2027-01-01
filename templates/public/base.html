@@ -1,1 +1,18 @@
-{% extends "base.html" %}{% block nav %}<nav aria-label="School" class="public-nav">{% include "partials/nav.html" %}<a href="{% url 'public-calendar' %}">Calendar</a><a class="btn dark" href="{% url 'dashboard' %}">School portal <span aria-hidden="true">↗</span></a></nav>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+{% block body_class %}public-site{% endblock %}
+{% block head_assets %}<link rel="stylesheet" href="{% static 'public-editorial.css' %}">{% endblock %}
+{% block nav %}
+  <nav aria-label="Portal access" class="public-nav">
+    <a class="btn dark" href="{% url 'dashboard' %}">School portal <span aria-hidden="true">↗</span></a>
+  </nav>
+{% endblock %}
+{% block footer_content %}
+  <div class="wrap public-footer">
+    <span>Standard Height International Schools</span>
+    <nav aria-label="School pages">
+      {% include "partials/nav.html" %}
+      <a href="{% url 'public-calendar' %}">Calendar</a>
+    </nav>
+  </div>
+{% endblock %}

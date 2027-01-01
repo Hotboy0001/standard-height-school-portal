@@ -1,1 +1,49 @@
-{% extends "public/article.html" %}{% block heading %}About our <em>school.</em>{% endblock %}{% block copy %}<h2>Standard Height International Schools</h2><p>This is the public home of Standard Height. Families can find admissions guidance here, and enrolled students and staff can use the portal for their school day.</p><a class="btn dark" href="/admissions/">Admissions information →</a>{% endblock %}
+{% extends "public/article.html" %}
+{% block title %}About · Standard Height International Schools{% endblock %}
+{% block heading %}About the <em>school.</em>{% endblock %}
+{% block copy %}
+  <section aria-labelledby="who-we-are">
+    <h2 id="who-we-are">Who We Are</h2>
+    <p>Standard Height International Schools is more than a place where students come to pass exams. We are a purposeful, nurturing learning community built on a simple conviction: <strong>every child deserves a brilliant education, and no family should be priced out of one.</strong></p>
+    <p>We exist to give parents complete peace of mind. When you enroll your child at Standard Height, you leave knowing that your child is actively learning, growing in character and building real academic brilliance. Students feel fulfilled, parents feel respected and heard, and every naira invested translates into measurable value and lasting results.</p>
+  </section>
+  <section aria-labelledby="why-we-exist">
+    <h2 id="why-we-exist">Why We Exist</h2>
+    <p>We were founded to confront two challenges that hold too many children back.</p>
+    <ol>
+      <li><strong>Declining Teaching Standards</strong><p>Too many schools settle for unmotivated, unprepared or complacent teachers who do the bare minimum. When teaching lacks passion and accountability, students fall behind, even in schools with expensive buildings and fancy uniforms.</p></li>
+      <li><strong>Unaffordable Tuition</strong><p>Schools that offer strong academic standards often charge fees that place quality education out of reach for everyday, hardworking and underserved families.</p></li>
+    </ol>
+    <p>We refused to accept that parents should have to choose between <strong>quality they can trust</strong> and <strong>fees they can afford</strong>. Standard Height was built to bridge that gap, combining committed teaching of a high standard with accessible tuition.</p>
+  </section>
+  <section aria-labelledby="mission">
+    <h2 id="mission">Our Mission</h2>
+    <p class="editorial-quote">To deliver quality, purposeful education at an affordable cost, ensuring that every child, including those from families with limited means, receives the strong, dignified education they need to thrive.</p>
+  </section>
+  <section aria-labelledby="vision">
+    <h2 id="vision">Our Vision</h2>
+    <p>To raise a generation of confident, capable and well educated young people whose futures are shaped by their brilliance and hard work, never limited by their family’s financial background.</p>
+  </section>
+  <section aria-labelledby="approach">
+    <h2 id="approach">Our Approach to Education</h2>
+    <dl>
+      <dt>Dedicated, Accountable Teaching</dt>
+      <dd>We take a deliberate approach to who stands in front of our students. Teaching is treated as a calling, and our educators come prepared, pay close attention to each child’s pace and learning gaps, and work until concepts truly click.</dd>
+      <dt>High Standards, Low Fees</dt>
+      <dd>Affordability should never mean cutting corners on a child’s future. By focusing on effective teaching, strong curriculum delivery and a supportive learning environment, we keep tuition accessible while delivering value for money.</dd>
+      <dt>Growth &amp; Fulfillment</dt>
+      <dd>We measure our success by what students actually learn and retain. Parents can see the difference in their children’s confidence, curiosity, communication and academic performance, creating a rewarding school experience for the whole family.</dd>
+      <dt>Dignity &amp; Inclusion for Every Child</dt>
+      <dd>Every child receives the same warmth, respect and high expectations, whatever their family’s circumstances. Access to great schooling helps lift the whole community.</dd>
+    </dl>
+  </section>
+  <section aria-labelledby="parents">
+    <h2 id="parents">What Parents Can Expect</h2>
+    <ul>
+      <li><strong>Transparency.</strong> Honest, consistent updates on strengths, areas for improvement and how we support your child.</li>
+      <li><strong>Value for Every Naira.</strong> Strong academic foundations without unnecessary extravagance.</li>
+      <li><strong>A Supportive Community.</strong> Teachers, staff and leadership who care about your child’s wellbeing and lasting success.</li>
+    </ul>
+  </section>
+  <a class="btn dark" href="{% url 'admissions' %}">Admissions information <span aria-hidden="true">→</span></a>
+{% endblock %}

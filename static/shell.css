@@ -1,45 +1,28 @@
-/* Material tokens. Dense records inherit the solid tokens in site.css. */
+/* Glass is reserved for navigation and floating tools. Content stays opaque. */
 :root {
-  --glass-solid: #f7f5ef;
-  --glass-mast: rgb(250 248 242 / .94);
-  --glass-auth: rgb(250 248 242 / .90);
-  --glass-toolbar: rgb(250 248 242 / .96);
-  --glass-hairline: rgb(70 83 93 / .24);
-  --glass-highlight: rgb(255 255 255 / .65);
+  --glass-mast: rgb(244 239 230 / .92);
+  --glass-toolbar: rgb(244 239 230 / .96);
+  --glass-hairline: rgb(11 35 68 / .2);
   --glass-blur: 18px;
   --glass-blur-toolbar: 8px;
-  --glass-saturation: 160%;
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / .65), inset 1px 0 0 rgb(255 255 255 / .25);
-  --glass-elevation: 0 14px 36px rgb(5 16 32 / .16);
-  --shell-radius: 6px;
+  --shell-radius: 4px;
   --shell-focus: #24578c;
-  --atmosphere-ink: #0b172b;
-  --atmosphere-blue: #20374a;
-  --atmosphere-brass: #bfa474;
-  --atmosphere-text: #f7f4eb;
 }
-
-.glass-surface {
-  background: var(--glass-solid);
+.shell-header, .portal .filter-bar.glass-toolbar {
+  background: var(--paper);
   border: 1px solid var(--glass-hairline);
-  box-shadow: var(--glass-rim);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass-surface {
-    background: var(--glass-tint, var(--glass-mast));
-    -webkit-backdrop-filter: blur(var(--surface-blur, var(--glass-blur))) saturate(var(--glass-saturation));
-    backdrop-filter: blur(var(--surface-blur, var(--glass-blur))) saturate(var(--glass-saturation));
+  .shell-header, .portal .shell-header, .portal .filter-bar.glass-toolbar {
+    background: var(--glass-mast);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(160%);
   }
-  .portal .shell-header { background: var(--glass-mast); }
-}
-@supports not (backdrop-filter: blur(1px)) {
-  @supports not (-webkit-backdrop-filter: blur(1px)) {
-    .glass-surface { background: var(--glass-solid); }
+  .portal .filter-bar.glass-toolbar {
+    background: var(--glass-toolbar);
+    -webkit-backdrop-filter: blur(var(--glass-blur-toolbar));
+    backdrop-filter: blur(var(--glass-blur-toolbar));
   }
-}
-/* Optional, opt-in refraction. Keep the ordinary glass surface as the fallback. */
-@supports (backdrop-filter: url("#shis-glass-refraction")) {
-  .glass-refract { backdrop-filter: url("#shis-glass-refraction") blur(var(--glass-blur)) saturate(var(--glass-saturation)); }
 }
 
 .mast.shell-header {
@@ -47,11 +30,11 @@
   border: 0;
   border-bottom: 1px solid var(--glass-hairline);
 }
-.portal .shell-header { position: sticky; inset-block-start: 0; z-index: 10; }
+.shell-header { position: sticky; inset-block-start: 0; z-index: 10; }
 .shell-header .shell-inner { display: flex; align-items: center; gap: .5rem 1.5rem; min-height: 68px; }
 .shell-header .shell-brand { gap: .7rem; flex-shrink: 0; font: 700 1rem/1.2 var(--body); letter-spacing: -.025em; }
 .shell-header .shell-brand small { font: 500 .73rem/1.4 var(--body); letter-spacing: .015em; text-transform: none; color: var(--muted); }
-.shell-brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 3px; }
+.shell-brand img { width: 48px; height: 48px; object-fit: contain; border-radius: 2px; }
 .shell-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .8rem; margin-inline-start: auto; }
 .shell-nav a, .shell-header .public-nav > a:not(.btn) {
   display: inline-flex; align-items: center; min-height: 44px; padding: .3rem .45rem; gap: .3rem;
@@ -62,6 +45,26 @@
   color: var(--primary); border-bottom-color: var(--primary);
 }
 .shell-header .public-nav { margin-inline-start: auto; }
+.public-site { background: var(--paper); }
+.public-site .article { max-width: 1100px; padding-bottom: 3rem; }
+.public-site .prose-panel { background: transparent; border: 0; padding: 1rem 0; }
+.public-site .prose-panel section { margin-bottom: 2.5rem; }
+.public-site .prose-panel h2 {
+  color: var(--navy); font: 500 clamp(1.8rem, 3vw, 2.6rem)/1.12 var(--display);
+  margin: 0 0 .8rem; letter-spacing: -.025em;
+}
+.public-site .prose-panel p { margin: .6rem 0; line-height: 1.7; }
+.public-site .prose-panel ol { list-style: decimal; padding-inline-start: 1.5rem; }
+.public-site .prose-panel ul { list-style: disc; padding-inline-start: 1.5rem; }
+.public-site .prose-panel li { margin-block: .8rem; padding-inline-start: .2rem; }
+.public-site .prose-panel :is(strong, dt) { color: var(--navy); font-weight: 700; }
+.public-site .prose-panel dt { margin-top: 1rem; }
+.public-site .prose-panel dd { color: var(--muted); }
+.public-site .prose-panel .editorial-quote { border-inline-start: 3px solid var(--gold); padding-inline-start: 1rem; font: 500 1.4rem/1.45 var(--display); color: var(--navy); }
+.public-site .prose-panel details { border-top: 1px solid var(--line); padding: .85rem 0; }
+.public-site .prose-panel summary { cursor: pointer; color: var(--navy); font-weight: 600; }
+.school-contact { display: grid; gap: .5rem; font-style: normal; overflow-wrap: anywhere; }
+.school-contact a { color: var(--navy); text-decoration: underline; text-underline-offset: .2em; }
 .shell-header .session-controls { margin-inline-start: .25rem; }
 .shell-header .session-name { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
 .shell-header .nav-count { font-size: .75rem; font-weight: 700; color: var(--primary); }
@@ -72,8 +75,7 @@
 .record-card h3 span { color: var(--primary); }
 .record-card .record-card-arrow { flex: 0 0 auto; }
 .portal .filter-bar.glass-toolbar, .glass-dialog {
-  --glass-tint: var(--glass-toolbar);
-  --surface-blur: var(--glass-blur-toolbar);
+  border-color: var(--glass-hairline);
 }
 .portal .filter-bar.glass-toolbar {
   position: sticky; inset-block-start: 76px; z-index: 5; padding: var(--space-3); border-radius: var(--shell-radius);
@@ -82,24 +84,9 @@
 .portal :is(.data-table, .gradebook, .prose-panel, .card, .form-stack) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .portal :is(.data-table, .gradebook) :is(th, td) { font-variant-numeric: tabular-nums lining-nums; }
 
-/* The artwork is confined to the sign-in stage. */
-.signin-page { background: var(--glass-solid); }
+/* The sign-in panel and its surroundings are solid editorial surfaces. */
+.signin-page, .signin-stage { background: var(--paper); color: var(--ink); }
 .signin-page footer { margin-top: 0; }
-.signin-stage {
-  position: relative; isolation: isolate; overflow: hidden; color: var(--atmosphere-text);
-  background: linear-gradient(125deg, var(--atmosphere-ink), var(--atmosphere-blue));
-}
-.signin-stage::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, rgb(5 15 31 / .48), transparent 66%);
-}
-glass-atmosphere {
-  position: absolute; inset: 0; display: block; overflow: hidden; pointer-events: none; z-index: 0;
-  background: url("atmosphere-fallback.svg") center / cover no-repeat,
-    linear-gradient(125deg, var(--atmosphere-ink), var(--atmosphere-blue));
-}
-glass-atmosphere canvas { width: 100%; height: 100%; display: block; opacity: 0; }
-glass-atmosphere.is-ready canvas { opacity: 1; }
 .signin-frame {
   position: relative; z-index: 2; display: grid; align-items: center;
   grid-template-columns: minmax(0, 1fr) minmax(24rem, 29rem);
@@ -110,21 +97,21 @@ glass-atmosphere.is-ready canvas { opacity: 1; }
 .signin-editorial { max-width: 37rem; }
 .signin-school {
   display: flex; align-items: center; gap: .85rem; margin: 0 0 1.5rem;
-  color: #e5d3ae; font: 600 .85rem/1.5 var(--body); letter-spacing: .075em;
+  color: var(--navy); font: 600 .85rem/1.5 var(--body); letter-spacing: .075em;
 }
-.signin-school::before { content: ""; width: 2.2rem; height: 1px; background: var(--atmosphere-brass); }
+.signin-school::before { content: ""; width: 2.2rem; height: 1px; background: var(--gold); }
 .signin-heading {
-  margin: 0; color: var(--atmosphere-text); font: 500 clamp(4rem, 7.8vw, 8rem)/.95 var(--display);
+  margin: 0; color: var(--navy); font: 500 clamp(4rem, 7.8vw, 8rem)/.95 var(--display);
   letter-spacing: -.065em;
 }
 .signin-heading span { display: block; }
 .signin-description {
-  max-width: 33ch; margin: 1.5rem 0 0; color: #e0e6e9; font: 400 clamp(1rem, 1.45vw, 1.2rem)/1.55 var(--body);
+  max-width: 33ch; margin: 1.5rem 0 0; color: var(--muted); font: 400 clamp(1rem, 1.45vw, 1.2rem)/1.55 var(--body);
 }
 .signin-card {
-  --glass-tint: var(--glass-auth);
+  background: var(--surface); border: 1px solid var(--line);
   width: 100%; padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--shell-radius);
-  color: var(--ink); box-shadow: var(--glass-rim), var(--glass-elevation);
+  color: var(--ink);
 }
 .signin-card h2 { margin: 0 0 .4rem; color: var(--ink); font: 700 clamp(1.85rem, 3vw, 2.5rem)/1.1 var(--body); letter-spacing: -.045em; }
 .signin-card .signin-lead { margin: 0 0 1.5rem; font-size: .94rem; }
@@ -159,9 +146,14 @@ glass-atmosphere.is-ready canvas { opacity: 1; }
 .signin-recovery { display: inline-block; margin-top: 1.15rem; font-size: .9rem; color: var(--primary); }
 
 @media (max-width: 780px) {
-  .signin-stage::after { background: linear-gradient(90deg, rgb(5 15 31 / .55), rgb(5 15 31 / .28)); }
-  .portal .shell-header { position: static; }
+  .shell-header { position: sticky; }
   .shell-header .shell-inner { min-height: 60px; flex-wrap: wrap; padding-block: .45rem; column-gap: .65rem; }
+  .shell-header .public-nav {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%; margin: 0; gap: .2rem .4rem; padding-bottom: .25rem;
+  }
+  .shell-header .public-nav > a { min-height: 36px; padding: .3rem .4rem; font-size: .83rem; }
+  .shell-header .public-nav > .btn { gap: .25rem; }
   .portal .shell-nav { order: 3; width: 100%; justify-content: flex-start; margin: 0; gap: .1rem .45rem; }
   .portal .session-controls { margin-inline-start: auto; }
   .portal .filter-bar.glass-toolbar { position: relative; inset-block-start: auto; }
@@ -172,8 +164,6 @@ glass-atmosphere.is-ready canvas { opacity: 1; }
   .signin-heading span { display: inline; }
   .signin-description { margin-top: .6rem; max-width: 40ch; font-size: .95rem; }
   .signin-card { max-width: 32rem; justify-self: center; }
-  .glass-surface { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-solid); }
-  .portal .shell-header { background: var(--glass-solid); }
 }
 @media (max-width: 480px) {
   .role-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -182,10 +172,13 @@ glass-atmosphere.is-ready canvas { opacity: 1; }
   .role-options span { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
-  .glass-surface { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--glass-solid); }
+  .shell-header, .portal .shell-header, .portal .filter-bar.glass-toolbar {
+    background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
   .shell-nav a, .shell-header .public-nav a { transition: none; }
 }
 @media print {
+  .shell-header, .glass-toolbar { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .glass-surface, .glass-refract, .glass-dialog {
     background: #fff !important; color: #000 !important; border-color: #555 !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;

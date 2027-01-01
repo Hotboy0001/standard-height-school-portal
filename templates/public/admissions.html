@@ -1,7 +1,27 @@
-{% extends "public/article.html" %}{% block heading %}School <em>admissions.</em>{% endblock %}{% block copy %}
-<h2>Apply to Standard Height</h2>
-<p>Parents and guardians can apply online for an open class and term. The registrar can also help you apply at the school office.</p>
-<div class="actions"><a class="btn dark" href="{% url 'admission-apply' %}">Apply for admission</a>
-<a class="btn outline" href="{% url 'admission-status-login' %}">Check application</a></div>
-<h3>Need help?</h3><p>Contact the school office for entry requirements and available places.</p>
-<a class="link" href="{% url 'contact' %}">Contact the school</a>{% endblock %}
+{% extends "public/article.html" %}
+{% block title %}Admissions · Standard Height International Schools{% endblock %}
+{% block heading %}School <em>admissions.</em>{% endblock %}
+{% block copy %}
+  <section aria-labelledby="enroll">
+    <h2 id="enroll">How to Enroll</h2>
+    <ol class="admissions-steps">
+      <li><strong>Make an Inquiry or Visit the School</strong><p>Reach out to our admissions office by phone, WhatsApp or in person to ask questions, check available class spaces and tour our classrooms. We encourage parents to see our learning environment firsthand.</p></li>
+      <li><strong>Pick Up and Submit an Application Form</strong><p>Complete the admission form with your child’s details and any previous school records if transferring from another school. You can also apply online.</p></li>
+      <li><strong>Friendly Placement Assessment</strong><p>Before placement, your child takes a relaxed assessment suited to their age. It helps our teachers understand your child’s current level so they can support them effectively from day one.</p></li>
+      <li><strong>Confirm Enrollment &amp; Begin Learning</strong><p>Once placement is confirmed, complete tuition registration and receive your welcome pack, uniform guidelines and academic calendar.</p></li>
+    </ol>
+    <div class="actions">
+      <a class="btn dark" href="{% url 'admission-apply' %}">Start Your Child’s Application <span aria-hidden="true">→</span></a>
+      <a class="link" href="{% url 'contact' %}#school-visit">Schedule a School Visit</a>
+      <a class="link" href="{% url 'admission-status-login' %}">Check application</a>
+    </div>
+  </section>
+  <section aria-labelledby="admissions-faq">
+    <h2 id="admissions-faq">Frequently Asked Questions</h2>
+    <details><summary>How does Standard Height keep fees low without sacrificing quality?</summary><p>We focus every naira on what drives learning: dedicated, accountable teachers, strong curriculum delivery and a supportive classroom environment. Instead of spending heavily on unnecessary extravagance and passing those costs to parents, we run efficiently so everyday families get educational value at a fair, accessible fee.</p></details>
+    <details><summary>How do you ensure teachers are committed and effective?</summary><p>Solving poor teaching standards is one of the main reasons Standard Height was founded. We hire educators who treat teaching as a calling. Leadership actively monitors lesson delivery, classroom engagement and student progress to ensure teachers come prepared and give every child genuine attention.</p></details>
+    <details><summary>What if my child is transferring from another school and is currently behind?</summary><p>Every child is welcome to grow here. Our placement assessment shows where your child needs the most help, allowing teachers to close learning gaps patiently and build confidence.</p></details>
+    <details><summary>Will I get regular updates on how my child is doing?</summary><p>Yes. Families receive consistent academic updates covering progress, strengths and areas where children need extra support, through formal termly reports and open communication with teachers.</p></details>
+    <details><summary>Are there flexible options for families with limited means?</summary><p>Our mission is to make quality education accessible. Please speak directly with our admissions office during your inquiry to learn about current fee options.</p></details>
+  </section>
+{% endblock %}

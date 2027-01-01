@@ -5,8 +5,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Standard Height International Schools{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'fonts/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'site.css' %}">
   <link rel="stylesheet" href="{% static 'shell.css' %}">
+  <link rel="stylesheet" href="{% static 'selection-controls.css' %}">
   <link rel="icon" type="image/webp" href="{% static 'school-crest.webp' %}">
   {% block head_assets %}{% endblock %}
   {% block scripts %}{% endblock %}
@@ -14,7 +16,7 @@
 <body class="{% block body_class %}{% endblock %}">
   {% block glass_filters %}{% endblock %}
   <a class="skip" href="#main">Skip to content</a>
-  <header class="mast shell-header glass-surface">
+  <header class="mast shell-header">
     <div class="wrap shell-inner">
       {% include "partials/brand.html" %}
       {% block nav %}{% endblock %}
@@ -26,10 +28,12 @@
   {% endfor %}
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer>
+    {% block footer_content %}
     <div class="wrap flex items-center justify-between gap-4 flex-wrap">
       <span>Standard Height International Schools</span>
       <a href="{% url 'contact' %}">Contact the school ↗</a>
     </div>
+    {% endblock %}
   </footer>
 </body>
 </html>
