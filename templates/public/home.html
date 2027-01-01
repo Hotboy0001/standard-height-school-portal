@@ -1,20 +1,65 @@
 {% extends "public/base.html" %}
+{% load static %}
+{% block title %}Standard Height International Schools{% endblock %}
+{% block head_assets %}
+  <link rel="stylesheet" href="{% static 'public-home.css' %}">
+{% endblock %}
 {% block content %}
-<div class="wrap">
-  <section class="school-intro">
-    <h1>Standard Height<br>International Schools</h1>
-    <p>Admissions, school information and access to the student portal.</p>
-    <div class="actions">
-      <a class="btn dark" href="{% url 'admissions' %}">Admissions information</a>
-      <a class="link" href="{% url 'dashboard' %}">Open school portal</a>
+<div class="public-home">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="wrap home-hero-inner">
+      <div class="home-hero-copy">
+        <p class="home-eyebrow">Standard Height International Schools</p>
+        <h1 id="home-title">Where Brilliance Is Built, and Quality Education Meets True Affordability</h1>
+        <p class="home-lead">A fulfilling learning community where dedicated teachers help your child thrive—without stretching your family’s budget.</p>
+        <div class="home-actions">
+          <a class="btn home-enroll" href="{% url 'admission-apply' %}">Enroll Your Child <span aria-hidden="true">↗</span></a>
+          <a class="btn home-explore" href="{% url 'about' %}">Explore Our School <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="home-hero-art" aria-hidden="true">
+        <img src="{% static 'home-architecture.svg' %}" alt="" width="520" height="560">
+      </div>
     </div>
   </section>
-  <section class="explore" aria-labelledby="school-directory">
+
+  <section class="home-mission" aria-labelledby="mission-title">
+    <div class="wrap home-mission-inner">
+      <h2 id="mission-title">Our Mission</h2>
+      <p class="home-mission-statement">To provide quality, purposeful education at an affordable cost—ensuring that every child, regardless of their family’s financial background, receives the strong, dignified education they deserve.</p>
+      <p class="home-mission-detail">Standard Height International Schools was created to solve two major problems holding too many children back: poor teaching standards and unaffordable tuition. We believe a child’s future should never depend on the size of their parents’ income, and every parent deserves to leave knowing their child has truly learned something meaningful.</p>
+    </div>
+  </section>
+
+  <section class="wrap home-reasons" aria-labelledby="reasons-title">
+    <div class="home-section-heading">
+      <h2 id="reasons-title">Why Choose Us</h2>
+    </div>
+    <div class="home-reason-grid">
+      <article class="home-reason">
+        <span class="home-reason-number" aria-hidden="true">01</span>
+        <h3>Dedicated, Passionate Teachers</h3>
+        <p>We reject lazy, unmotivated teaching. Our educators take a hands-on, committed approach—showing up prepared, caring deeply about every student’s progress, and turning potential into guaranteed brilliance.</p>
+      </article>
+      <article class="home-reason">
+        <span class="home-reason-number" aria-hidden="true">02</span>
+        <h3>True Affordability &amp; High Value</h3>
+        <p>Great education shouldn’t be out of reach for everyday families. We keep our fees low while maintaining high academic standards, giving you exceptional value for every naira spent.</p>
+      </article>
+      <article class="home-reason">
+        <span class="home-reason-number" aria-hidden="true">03</span>
+        <h3>A Fulfilling Learning Experience</h3>
+        <p>More than just passing exams, Standard Height is a place where students feel supported, parents feel confident, and families see real, measurable growth in their children’s learning.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap home-directory" aria-labelledby="school-directory">
     <h2 id="school-directory">School information</h2>
     <ul class="public-directory">
-      <li><a class="link" href="{% url 'about' %}">About the school</a></li>
       <li><a class="link" href="{% url 'public-calendar' %}">School calendar</a></li>
       <li><a class="link" href="{% url 'contact' %}">Contact the school</a></li>
+      <li><a class="link" href="{% url 'dashboard' %}">Open school portal</a></li>
     </ul>
   </section>
 </div>
