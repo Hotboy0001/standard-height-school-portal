@@ -19,12 +19,13 @@
 }
 .public-site .home-mission :is(h2, .home-mission-statement, .home-mission-detail) { color: var(--public-ink); }
 .public-site .home-photo-frame {
-  background: radial-gradient(ellipse at 50% 32%, #fffaf0, #e8dfcc 78%);
+  background: #fff;
   border: 1px solid var(--public-rule);
   border-radius: 24px;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  aspect-ratio: 994 / 966;
+  padding: 0;
 }
-.public-site .home-photo-frame img { object-fit: contain; }
+.public-site .home-photo-frame img { width: 100%; height: auto; object-fit: contain; }
 .public-site .home-reason { border-top-color: #a18c66; }
 .public-site .home-directory :is(.home-about, .home-information) {
   border: 1px solid var(--public-rule);

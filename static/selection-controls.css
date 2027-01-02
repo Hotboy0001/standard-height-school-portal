@@ -222,3 +222,56 @@ input[type="checkbox"]:disabled {
     box-shadow: none;
   }
 }
+
+/* Rounded fields and panels, with a continuous sheen while hovered. */
+:root {
+  --field-radius: 18px;
+  --panel-radius: 26px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+textarea {
+  border-radius: var(--field-radius);
+}
+.signin-card { border-radius: var(--panel-radius); }
+.signin-card .auth-field input { border-radius: var(--field-radius); }
+.signin-card .auth-alert { border-radius: var(--field-radius); }
+.role-options { border-radius: var(--field-radius); }
+.password-toggle {
+  border-radius: 999px;
+  background-color: #f4e7cc;
+  background-image: var(--selection-sheen), var(--action-glass);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 110% center, center;
+  background-repeat: no-repeat;
+  box-shadow: var(--selection-glass-rim);
+}
+:is(a, button, input).btn:not(:disabled):hover,
+.password-toggle:hover,
+.public-footer nav a:hover,
+.public-site .home-about .link:hover,
+.public-site .home-information li a:hover,
+.role-options label:hover span {
+  animation: role-reflection 2.8s linear infinite;
+}
+.password-toggle:hover { background-image: var(--selection-sheen), var(--action-glass); }
+.role-options label:hover span {
+  background-image: var(--selection-sheen), var(--action-glass);
+  background-size: 240% 100%, 100% 100%;
+  background-position: 110% center, center;
+  background-repeat: no-repeat;
+}
+.password-toggle:hover,
+:is(a, button, input).btn:not(:disabled):hover {
+  background-size: 240% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), print, (forced-colors: active) {
+  :is(a, button, input).btn:not(:disabled):hover,
+  .password-toggle:hover,
+  .public-footer nav a:hover,
+  .public-site .home-about .link:hover,
+  .public-site .home-information li a:hover,
+  .role-options label:hover span {
+    animation: none;
+  }
+}

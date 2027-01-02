@@ -5,9 +5,14 @@ and floating portal filters are the only surfaces with backdrop blur. Fonts are
 self-hosted Newsreader and Hanken Grotesk. Their SIL Open Font License files
 are in `static/fonts/`.
 
-## Add the school photograph
+## School crest and photography
 
-The current `static/home-architecture.svg` is a labeled illustration placeholder.
+The homepage uses the approved artwork in `assets/standard-height-logo.jpg`.
+Run `python tools/export_school_crest.py` to regenerate its WebP versions and
+SVG watermark. The SVG embeds the original artwork as a raster image to preserve
+its appearance. It is not a hand drawn vector recreation.
+
+`static/home-architecture.svg` is an unused illustration placeholder.
 The previously available campus image shows another institution, so it is not
 used as a photograph of Standard Height.
 
